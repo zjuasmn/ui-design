@@ -1,0 +1,8 @@
+# Local tool dependencies and caches
+node_modules/
+npm-cache/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
