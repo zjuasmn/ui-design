@@ -46,6 +46,7 @@
   --accent-border: rgba(0, 122, 255, 0.45);
   --focus-ring: rgba(0, 122, 255, 0.28);
   --success-dot: #30be68;
+  --success: #157a4b;
   --danger: #d70015;
   --danger-ring: rgba(215, 0, 21, 0.16);
 
@@ -85,6 +86,9 @@
   --popover-bg: #ffffff;
   --popover-border: rgba(60, 60, 67, 0.12);
   --popover-shadow: 0 24px 48px -14px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.08);
+  --ghost-bg: rgba(255, 255, 255, 0.55);
+  --ghost-border: rgba(255, 255, 255, 0.86);
+  --ghost-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) inset;
 
   --dialog-bg: #ffffff;
   --dialog-backdrop: rgba(17, 24, 39, 0.2);
@@ -123,6 +127,7 @@
   --accent-border: rgba(10, 132, 255, 0.55);
   --focus-ring: rgba(10, 132, 255, 0.42);
   --success-dot: #3dce70;
+  --success: #57d58a;
   --danger: #ff6961;
   --danger-ring: rgba(255, 105, 97, 0.2);
 
@@ -161,6 +166,9 @@
   --popover-bg: #2c2c31;
   --popover-border: rgba(255, 255, 255, 0.1);
   --popover-shadow: 0 28px 56px -14px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --ghost-bg: rgba(255, 255, 255, 0.035);
+  --ghost-border: rgba(255, 255, 255, 0.075);
+  --ghost-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
 
   --dialog-bg: #28282c;
   --dialog-backdrop: rgba(0, 0, 0, 0.55);
@@ -352,7 +360,7 @@ svg {
   display: flex;
   flex-direction: column;
   width: min(1120px, 100%);
-  height: clamp(640px, calc(100vh - 48px), 720px);
+  height: clamp(660px, calc(100vh - 48px), 760px);
   overflow: hidden;
   background: var(--bg-main);
   border: 1px solid var(--window-border);
@@ -553,38 +561,6 @@ svg {
   border-radius: 3px;
 }
 
-.qr-status {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-  margin-top: 20px;
-  font-size: 12px;
-  font-weight: 560;
-  line-height: 1.5;
-  color: var(--text-2);
-}
-
-.live-dot {
-  position: relative;
-  flex: none;
-  width: 7px;
-  height: 7px;
-  background: var(--success-dot);
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px rgba(48, 190, 104, 0.13);
-}
-
-.live-dot::after {
-  position: absolute;
-  inset: -4px;
-  content: "";
-  border: 1px solid var(--success-dot);
-  border-radius: 50%;
-  opacity: 0;
-  animation: statusPulse 2.8s ease-out infinite;
-}
-
 /* --------------------------------------------------------------------------
    6. Method pane
    -------------------------------------------------------------------------- */
@@ -698,26 +674,48 @@ svg {
   color: var(--text-2);
 }
 
-/* Mini-program QR button + popover (upper-right of the right pane) -------- */
+/* WeChat mini-program QR button + popover (bottom bar) -------------------- */
 
 .mini-qr {
   position: relative;
   flex: none;
 }
 
-.mini-qr-button {
+.footer-qr-button {
+  display: inline-flex;
   gap: 6px;
-  height: 36px;
-  padding: 0 12px;
-  font-size: 12.5px;
+  align-items: center;
+  height: 28px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 560;
+  line-height: 1.3;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--bg-control);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.mini-qr-button .icon {
+.footer-qr-button:hover {
+  background: var(--bg-control-hover);
+  border-color: var(--field-border-hover);
+}
+
+.footer-qr-button .icon {
   width: 15px;
   height: 15px;
+  color: var(--text-3);
 }
 
-.mini-qr-button[aria-expanded="true"] {
+.footer-qr-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.footer-qr-button[aria-expanded="true"] {
   color: var(--text);
   background: var(--bg-control-hover);
   border-color: var(--accent-border);
@@ -726,7 +724,8 @@ svg {
 
 .mini-qr-popover {
   position: absolute;
-  top: calc(100% + 10px);
+  top: auto;
+  bottom: calc(100% + 12px);
   right: 0;
   z-index: 80;
   display: flex;
@@ -823,7 +822,7 @@ svg {
 .segmented {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   height: 40px;
   padding: 4px;
   margin-top: 20px;
@@ -836,7 +835,7 @@ svg {
   position: absolute;
   top: 4px;
   left: 4px;
-  width: calc((100% - 8px) / 3);
+  width: calc((100% - 8px) / 4);
   height: 32px;
   pointer-events: none;
   background: var(--seg-thumb);
@@ -1101,6 +1100,220 @@ svg {
   color: var(--text-2);
 }
 
+.helper-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* Exam-code login: query first, then fill in the candidate form ----------- */
+
+.exam-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.exam-card {
+  padding: 22px 28px 24px;
+}
+
+.section-head {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.014em;
+}
+
+.section-head p {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.step-badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 680;
+  line-height: 1;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+  background: var(--accent-soft);
+  border-radius: 50%;
+}
+
+.step-badge--quiet {
+  color: var(--text-2);
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.candidate-ghost {
+  padding: 21px 28px;
+  background: var(--ghost-bg);
+  border-color: var(--ghost-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--ghost-shadow);
+}
+
+.candidate-ghost .section-head {
+  align-items: center;
+}
+
+.candidate-ghost .section-head h2 {
+  font-size: 15px;
+  font-weight: 620;
+  color: var(--text-2);
+}
+
+.candidate-ghost .section-head p {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.exam-result {
+  display: flex;
+  gap: 5px;
+  align-items: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-result .icon {
+  width: 13px;
+  height: 13px;
+  margin-top: 3px;
+  color: var(--success);
+  stroke-width: 2.2;
+}
+
+.field-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 580;
+  line-height: 1.2;
+  color: var(--text);
+  letter-spacing: 0.005em;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.field-row--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.date-field {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 11px 0 12px;
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.2;
+  color: var(--text);
+  cursor: default;
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-field);
+  box-shadow: var(--field-shadow);
+}
+
+.date-field span {
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date-field .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--text-3);
+}
+
+.select-wrap {
+  position: relative;
+}
+
+.select-wrap select {
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 32px 0 12px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 450;
+  line-height: 1.2;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  appearance: none;
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-field);
+  outline: none;
+  box-shadow: var(--field-shadow);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.select-wrap select.is-placeholder {
+  color: var(--placeholder);
+}
+
+.select-wrap select:hover {
+  border-color: var(--field-border-hover);
+}
+
+.select-wrap select:focus {
+  background: var(--field-bg-focus);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring), var(--field-shadow);
+}
+
+.select-wrap select[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.select-wrap select[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px var(--danger-ring), var(--field-shadow);
+}
+
+.select-wrap .chevron {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 15px;
+  height: 15px;
+  color: var(--text-3);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.exam-card.is-entering {
+  animation: cardIn 0.3s var(--ease-out) both;
+}
+
 /* --------------------------------------------------------------------------
    8. Forms & buttons
    -------------------------------------------------------------------------- */
@@ -1286,6 +1499,38 @@ svg {
   opacity: 0.68;
 }
 
+.btn-tinted {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+.btn-tinted:hover:not(:disabled) {
+  background: var(--accent-soft-hover);
+}
+
+.btn-tinted:disabled {
+  opacity: 0.65;
+}
+
+.btn-plain {
+  height: 40px;
+  padding: 0 12px;
+  font-size: 13.5px;
+  font-weight: 560;
+  color: var(--text-2);
+  background: transparent;
+}
+
+.btn-plain:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.btn-plain .icon {
+  width: 15px;
+  height: 15px;
+}
+
 .btn-secondary {
   height: 36px;
   padding: 0 13px;
@@ -1304,6 +1549,18 @@ svg {
 
 .btn-block {
   width: 100%;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.action-row .btn {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
 }
 
 /* --------------------------------------------------------------------------
@@ -1605,6 +1862,17 @@ svg {
   }
 }
 
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes popIn {
   from {
     opacity: 0;
@@ -1633,18 +1901,6 @@ svg {
   }
   to {
     opacity: 1;
-  }
-}
-
-@keyframes statusPulse {
-  0% {
-    opacity: 0.42;
-    transform: scale(0.68);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(1.35);
   }
 }
 
@@ -1802,8 +2058,8 @@ svg {
   }
 
   .segment {
-    padding: 0 4px;
-    font-size: 12.5px;
+    padding: 0 2px;
+    font-size: 11px;
   }
 
   .panel-surface {
@@ -1820,6 +2076,12 @@ svg {
 
   .panel-message {
     font-size: 15.5px;
+  }
+
+  .field-row,
+  .field-row--three {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 
   .bound-seat {
@@ -1841,13 +2103,27 @@ svg {
     padding: 28px 20px 30px;
   }
 
-  .mini-qr-popover {
-    right: -2px;
+  .statusbar {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    height: auto;
+    min-height: 40px;
+    padding: 6px 12px;
   }
 
-  .statusbar {
-    padding-right: 10px;
-    padding-left: 14px;
+  .server-status {
+    flex: 1 0 100%;
+  }
+
+  .status-actions {
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    justify-content: flex-end;
+  }
+
+  .status-divider {
+    display: none;
   }
 
   .sheet-head {
@@ -1868,12 +2144,13 @@ svg {
     width: 28px;
   }
 
-  .mini-qr-button {
-    padding: 0 10px;
+  .segment {
+    padding: 0 1px;
+    font-size: 10.5px;
   }
 }
 
-@media (max-height: 760px) and (min-width: 901px) {
+@media (max-height: 800px) and (min-width: 901px) {
   .stage {
     padding: 16px;
   }

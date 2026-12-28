@@ -152,7 +152,137 @@
   });
 
   /* ------------------------------------------------------------------------
-     Mini-program QR popover (upper-right of the method pane)
+     Exam code: query first, then let the candidate fill in their information
+     ------------------------------------------------------------------------ */
+
+  const examQueryForm = $('#examQueryForm');
+  const examCodeInput = $('#examCodeInput');
+  const examCodeError = $('#examCodeError');
+  const querySubmit = $('#querySubmit');
+  const examReset = $('#examReset');
+  const examDateText = $('#examDateText');
+  const examResultText = $('#examResultText');
+  const candidateGhost = $('#candidateGhost');
+  const candidateCard = $('#candidateCard');
+  const candidateForm = $('#candidateForm');
+  const orgSelect = $('#orgSelect');
+  const orgError = $('#orgError');
+  const candidateNo = $('#candidateNo');
+  const candidateNoError = $('#candidateNoError');
+  const candidateName = $('#candidateName');
+  const candidateNameError = $('#candidateNameError');
+
+  let examFound = false;
+
+  function syncQueryButton() {
+    querySubmit.classList.toggle('btn-primary', !examFound);
+    querySubmit.classList.toggle('btn-tinted', examFound);
+    querySubmit.textContent = examFound ? '重新查询' : '查询考试';
+  }
+
+  function clearCandidateErrors() {
+    setError(orgSelect, orgError, '');
+    setError(candidateNo, candidateNoError, '');
+    setError(candidateName, candidateNameError, '');
+  }
+
+  function clearCandidateFields() {
+    orgSelect.value = '';
+    orgSelect.classList.add('is-placeholder');
+    candidateNo.value = '';
+    candidateName.value = '';
+    clearCandidateErrors();
+  }
+
+  function showCandidateCard() {
+    candidateGhost.hidden = true;
+    candidateCard.hidden = false;
+    candidateCard.classList.remove('is-entering');
+    void candidateCard.offsetWidth;
+    candidateCard.classList.add('is-entering');
+  }
+
+  function hideCandidateCard() {
+    candidateCard.hidden = true;
+    candidateCard.classList.remove('is-entering');
+    candidateGhost.hidden = false;
+  }
+
+  function invalidateExamResult() {
+    if (!examFound) return;
+    examFound = false;
+    hideCandidateCard();
+    syncQueryButton();
+  }
+
+  examQueryForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const code = examCodeInput.value.trim();
+    setError(examCodeInput, examCodeError, code ? '' : '请输入考试号');
+    if (!code) {
+      examCodeInput.focus();
+      return;
+    }
+
+    // A newly queried exam starts with an empty candidate form.
+    clearCandidateFields();
+    examResultText.textContent = `${examDateText.textContent.trim()} · 考试号 ${code}`;
+    examFound = true;
+    showCandidateCard();
+    syncQueryButton();
+  });
+
+  examCodeInput.addEventListener('input', () => {
+    setError(examCodeInput, examCodeError, '');
+    invalidateExamResult();
+  });
+
+  orgSelect.addEventListener('change', () => {
+    orgSelect.classList.toggle('is-placeholder', !orgSelect.value);
+    setError(orgSelect, orgError, '');
+  });
+
+  candidateNo.addEventListener('input', () => setError(candidateNo, candidateNoError, ''));
+  candidateName.addEventListener('input', () => setError(candidateName, candidateNameError, ''));
+
+  candidateForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!examFound) return;
+
+    const org = orgSelect.value;
+    const no = candidateNo.value.trim();
+    const name = candidateName.value.trim();
+
+    setError(orgSelect, orgError, org ? '' : '请选择单位');
+    setError(candidateNo, candidateNoError, no ? '' : '请输入考号');
+    setError(candidateName, candidateNameError, name ? '' : '请输入姓名');
+
+    if (!org) {
+      orgSelect.focus();
+      return;
+    }
+    if (!no) {
+      candidateNo.focus();
+      return;
+    }
+    if (!name) {
+      candidateName.focus();
+    }
+    // Submission to the server belongs to the Qt implementation.
+  });
+
+  examReset.addEventListener('click', () => {
+    examCodeInput.value = '';
+    setError(examCodeInput, examCodeError, '');
+    clearCandidateFields();
+    examFound = false;
+    hideCandidateCard();
+    syncQueryButton();
+  });
+
+  /* ------------------------------------------------------------------------
+     WeChat mini-program QR popover (bottom bar)
      ------------------------------------------------------------------------ */
 
   const miniQr = $('#miniQr');
@@ -240,5 +370,6 @@
      Initial state
      ------------------------------------------------------------------------ */
 
+  syncQueryButton();
   activateTab(initialParams.get('tab') || TAB_NAMES[0], { updateURL: false });
 })();

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OMS 考试客户端 · 考生登录</title>
-  <meta name="description" content="OMS 考试客户端考生登录界面设计：常驻扫码登录区，以及考号密码登录与一键登录。">
+  <meta name="description" content="OMS 考试客户端考生登录界面设计：常驻客户端二维码，以及扫码登录、考号密码登录、一键登录与考试码申请登录。">
   <meta name="color-scheme" content="light dark">
-  <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/app-icon.png" type="image/png">
   <link rel="preload" href="assets/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
   <script>
     // Apply the appearance before first paint so there is no flash.
@@ -28,6 +28,15 @@
     <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
     <symbol id="icon-square" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.2"/></symbol>
     <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="3"/>
+      <path d="M16 3v4M8 3v4M3.5 9.5h17"/>
+      <path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/>
+    </symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24">
+      <path d="M4 4.5V9h4.5"/>
+      <path d="M4.4 9A8 8 0 1 1 4.5 14"/>
+    </symbol>
     <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
     <symbol id="icon-globe" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="8.5"/>
@@ -72,6 +81,10 @@
       <circle cx="8" cy="15.5" r="4"/>
       <path d="m11 12.5 8.5-8.5M16 7.5l2.5 2.5M13.5 10l2 2"/>
     </symbol>
+    <symbol id="icon-doc" viewBox="0 0 24 24">
+      <path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5Z"/>
+      <path d="M14 3.5V8h4M9 12.5h6M9 16h4"/>
+    </symbol>
     <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 6.5"/></symbol>
   </svg>
 
@@ -86,7 +99,7 @@
     <main class="app-window" id="appWindow" aria-label="OMS 考试客户端 v2.1.3">
       <header class="titlebar">
         <div class="app-identity">
-          <img class="app-icon" src="assets/app-icon.svg" width="26" height="26" alt="">
+          <img class="app-icon" src="assets/app-icon.png" width="26" height="26" alt="">
           <span class="app-title">OMS 考试客户端</span>
           <span class="version-pill">v2.1.3</span>
         </div>
@@ -98,11 +111,11 @@
       </header>
 
       <div class="window-body">
-        <!-- 常驻左侧：登录二维码，不随右侧方式切换而消失 -->
+        <!-- 常驻左侧：客户端二维码，不随右侧方式切换而消失 -->
         <section class="qr-pane" aria-labelledby="qrTitle">
           <div class="qr-inner">
             <div class="qr-head">
-              <h2 id="qrTitle">登录二维码</h2>
+              <h2 id="qrTitle">客户端二维码</h2>
             </div>
 
             <div class="qr-figure">
@@ -110,13 +123,8 @@
               <span class="qr-ring qr-ring-b" aria-hidden="true"></span>
               <span class="qr-halo" aria-hidden="true"></span>
               <div class="qr-frame">
-                <img id="qrImage" src="assets/qr-login-a.svg" width="216" height="216" alt="OMS 监考小程序扫码登录二维码">
+                <img id="qrImage" src="assets/qr-login-a.svg" width="216" height="216" alt="客户端二维码，供监考员使用 OMS 监考小程序扫码登录">
               </div>
-            </div>
-
-            <div class="qr-status">
-              <span class="live-dot" aria-hidden="true"></span>
-              <span>等待监考员扫码登录</span>
             </div>
           </div>
         </section>
@@ -137,24 +145,6 @@
                 <h1 id="loginHeading">欢迎参加考试</h1>
                 <p>请选择登录方式。</p>
               </div>
-
-              <div class="mini-qr" id="miniQr">
-                <button class="btn btn-secondary mini-qr-button" id="miniQrButton" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="miniQrPopover">
-                  <svg class="icon" aria-hidden="true"><use href="#icon-qr"></use></svg>
-                  <span>小程序二维码</span>
-                </button>
-
-                <div class="mini-qr-popover" id="miniQrPopover" role="dialog" aria-modal="false" aria-label="OMS 监考小程序二维码" hidden>
-                  <button class="icon-button mini-qr-close" id="miniQrClose" type="button" aria-label="关闭小程序二维码">
-                    <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
-                  </button>
-                  <div class="mini-qr-frame">
-                    <img src="assets/qr-miniprogram.svg" width="172" height="172" alt="OMS 监考小程序二维码">
-                  </div>
-                  <strong class="mini-qr-title">OMS 监考小程序</strong>
-                  <span class="mini-qr-caption">请监考员扫码打开小程序</span>
-                </div>
-              </div>
             </header>
 
             <div class="segmented" id="loginTabs" role="tablist" aria-label="登录方式" style="--seg-index: 0;">
@@ -162,6 +152,7 @@
               <button class="segment" id="tab-qr" type="button" role="tab" aria-selected="true" aria-controls="panel-qr" tabindex="0" data-tab="qr">扫码登录</button>
               <button class="segment" id="tab-password" type="button" role="tab" aria-selected="false" aria-controls="panel-password" tabindex="-1" data-tab="password">考号密码登录</button>
               <button class="segment" id="tab-oneclick" type="button" role="tab" aria-selected="false" aria-controls="panel-oneclick" tabindex="-1" data-tab="oneclick">一键登录</button>
+              <button class="segment" id="tab-exam" type="button" role="tab" aria-selected="false" aria-controls="panel-exam" tabindex="-1" data-tab="exam">考试码申请登录</button>
             </div>
 
             <div class="panels">
@@ -173,6 +164,7 @@
                   </span>
                   <h2>请让监考员使用 OMS 监考小程序扫码登录</h2>
                   <p>二维码长期有效，无需刷新；左侧能显示二维码，即表示客户端已连接成功。</p>
+                  <p class="helper-note">可点击底栏的“微信小程序二维码”，用微信扫码打开小程序。</p>
                 </div>
               </section>
 
@@ -252,7 +244,109 @@
                     <svg class="icon"><use href="#icon-seat"></use></svg>
                   </span>
                   <h2 class="panel-message">一键登录需要监考员先使用 OMS 监考小程序将此客户端绑定考场座位</h2>
-                  <p class="empty-hint">绑定成功后，此处会显示已绑定的考场和座位。</p>
+                  <p class="empty-hint">可点击底栏的“微信小程序二维码”，用微信扫码打开小程序。</p>
+                </div>
+              </section>
+
+              <!-- 考试码申请登录：先查询考试，再填写考生信息 -->
+              <section class="panel" id="panel-exam" role="tabpanel" aria-labelledby="tab-exam" data-panel="exam" hidden>
+                <div class="exam-stack">
+                  <div class="surface panel-surface exam-card">
+                    <form class="form" id="examQueryForm" novalidate autocomplete="off">
+                      <div class="section-head">
+                        <span class="step-badge" aria-hidden="true">1</span>
+                        <div>
+                          <h2>查询考试</h2>
+                          <p>选择考试日期并输入考试号，查询对应的考试信息。</p>
+                        </div>
+                      </div>
+
+                      <div class="field-row">
+                        <div class="field">
+                          <span class="field-label">考试日期</span>
+                          <div class="date-field">
+                            <span id="examDateText">2026年12月28日</span>
+                            <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+                          </div>
+                        </div>
+
+                        <div class="field">
+                          <label for="examCodeInput">考试号</label>
+                          <div class="input-wrap">
+                            <input id="examCodeInput" name="examCode" type="text" placeholder="例如 0001" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="examCodeError">
+                          </div>
+                          <p class="field-error" id="examCodeError" role="alert" hidden></p>
+                        </div>
+                      </div>
+
+                      <div class="action-row">
+                        <button class="btn btn-primary" id="querySubmit" type="submit">查询考试</button>
+                        <button class="btn btn-plain" id="examReset" type="button">
+                          <svg class="icon" aria-hidden="true"><use href="#icon-reset"></use></svg>
+                          <span>重置考试信息</span>
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+
+                  <div class="surface candidate-ghost" id="candidateGhost">
+                    <div class="section-head">
+                      <span class="step-badge step-badge--quiet" aria-hidden="true">2</span>
+                      <div>
+                        <h2>填写考生信息</h2>
+                        <p>查询考试后，在此填写单位、考号与姓名。</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="surface panel-surface exam-card" id="candidateCard" hidden>
+                    <form class="form" id="candidateForm" novalidate autocomplete="off">
+                      <div class="section-head">
+                        <span class="step-badge" aria-hidden="true">2</span>
+                        <div>
+                          <h2>填写考生信息</h2>
+                          <p class="exam-result">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+                            <span>已查询到考试：<span id="examResultText">2026年12月28日 · 考试号 0001</span></span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div class="field-row field-row--three">
+                        <div class="field">
+                          <label for="orgSelect">单位</label>
+                          <div class="select-wrap">
+                            <select id="orgSelect" name="org" class="is-placeholder" aria-required="true" aria-describedby="orgError">
+                              <option value="" disabled selected>请选择单位</option>
+                              <option value="OMS 模拟测试中心">OMS 模拟测试中心</option>
+                              <option value="示例单位 A">示例单位 A</option>
+                              <option value="示例单位 B">示例单位 B</option>
+                            </select>
+                            <svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                          </div>
+                          <p class="field-error" id="orgError" role="alert" hidden></p>
+                        </div>
+
+                        <div class="field">
+                          <label for="candidateNo">考号</label>
+                          <div class="input-wrap">
+                            <input id="candidateNo" name="candidateNo" type="text" placeholder="请输入考号" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="candidateNoError">
+                          </div>
+                          <p class="field-error" id="candidateNoError" role="alert" hidden></p>
+                        </div>
+
+                        <div class="field">
+                          <label for="candidateName">姓名</label>
+                          <div class="input-wrap">
+                            <input id="candidateName" name="candidateName" type="text" placeholder="请输入姓名" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="candidateNameError">
+                          </div>
+                          <p class="field-error" id="candidateNameError" role="alert" hidden></p>
+                        </div>
+                      </div>
+
+                      <button class="btn btn-primary btn-block" id="applySubmit" type="submit">申请登录</button>
+                    </form>
+                  </div>
                 </div>
               </section>
             </div>
@@ -266,6 +360,24 @@
           <span>已连接到服务器</span>
         </div>
         <div class="status-actions">
+          <div class="mini-qr" id="miniQr">
+            <button class="footer-qr-button" id="miniQrButton" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="miniQrPopover">
+              <svg class="icon" aria-hidden="true"><use href="#icon-qr"></use></svg>
+              <span>微信小程序二维码</span>
+            </button>
+
+            <div class="mini-qr-popover" id="miniQrPopover" role="dialog" aria-modal="false" aria-label="OMS 监考小程序二维码" hidden>
+              <button class="icon-button mini-qr-close" id="miniQrClose" type="button" aria-label="关闭微信小程序二维码">
+                <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+              </button>
+              <div class="mini-qr-frame">
+                <img src="assets/qr-miniprogram.png" width="172" height="172" alt="OMS 监考小程序码">
+              </div>
+              <strong class="mini-qr-title">OMS 监考小程序</strong>
+              <span class="mini-qr-caption">请监考员用微信扫码打开小程序</span>
+            </div>
+          </div>
+
           <button class="footer-link" id="helpOpen" type="button" aria-haspopup="dialog">
             <svg class="icon" aria-hidden="true"><use href="#icon-help"></use></svg>
             <span>使用帮助</span>
@@ -298,7 +410,7 @@
       </header>
 
       <div class="sheet-body">
-        <p class="sheet-lead">窗口左侧始终显示登录二维码；也可以选择其他方式登录，或点击右上角查看 OMS 监考小程序二维码。</p>
+        <p class="sheet-lead">窗口左侧始终显示客户端二维码；也可以选择其他方式登录。点击底栏的“微信小程序二维码”，可用微信扫码打开 OMS 监考小程序。</p>
 
         <ul class="help-list">
           <li class="help-item">
@@ -323,10 +435,17 @@
             </div>
           </li>
           <li class="help-item">
+            <span class="help-icon" aria-hidden="true"><svg class="icon"><use href="#icon-doc"></use></svg></span>
+            <div>
+              <h3>考试码申请登录</h3>
+              <p>先选择考试日期并输入考试号查询考试，查到后再填写单位、考号与姓名，申请登录。</p>
+            </div>
+          </li>
+          <li class="help-item">
             <span class="help-icon" aria-hidden="true"><svg class="icon"><use href="#icon-bolt"></use></svg></span>
             <div>
-              <h3>小程序二维码</h3>
-              <p>点击右上角的“小程序二维码”，可以展示 OMS 监考小程序二维码，供监考员扫码打开小程序。</p>
+              <h3>微信小程序二维码</h3>
+              <p>点击底栏的“微信小程序二维码”，用微信扫码打开 OMS 监考小程序。未绑定时，监考员可打开小程序完成绑定。</p>
             </div>
           </li>
         </ul>
