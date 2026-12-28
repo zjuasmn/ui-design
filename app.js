@@ -1,6 +1,7 @@
 /* ==========================================================================
    OMS 考试客户端 · 考生登录界面原型
-   Lightweight interactions for design review only: switch methods, open the
+   Lightweight interactions for design review only: switch methods, switch
+   the mobile/client application flow, preview bound-seat scrolling, open the
    mini-program QR popover, validate the ID/password form, and preview the
    unbound-seat state with ?seats=none. No login request is sent to a server.
    ========================================================================== */
@@ -11,11 +12,10 @@
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
 
-  const appWindow = $('#appWindow');
   const initialParams = new URLSearchParams(window.location.search);
 
   /* ------------------------------------------------------------------------
-     Tabs — the QR pane is persistent; these are the three login methods
+     Tabs — the QR pane is persistent; these are the four login methods
      ------------------------------------------------------------------------ */
 
   const tabList = $('#loginTabs');
@@ -63,6 +63,8 @@
       }
     });
 
+    syncBoundSeatsScroll();
+
     if (updateURL) rememberTab(nextName);
   }
 
@@ -85,17 +87,146 @@
   });
 
   /* ------------------------------------------------------------------------
+     Application login — mobile application / client application
+     ------------------------------------------------------------------------ */
+
+  const applyTabList = $('#applyTabs');
+  const applyTabButtons = $$('.subsegment', applyTabList);
+  const applyPanels = $$('.apply-panel');
+  const APPLY_NAMES = applyTabButtons.map((tab) => tab.dataset.applyTab);
+  let activeApply = APPLY_NAMES[0];
+
+  function rememberApply(name) {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('apply', name);
+      window.history.replaceState(null, '', url.toString());
+    } catch (error) {
+      /* Local file URLs can reject history updates; the UI still works. */
+    }
+  }
+
+  function activateApply(name, options = {}) {
+    const { focus = false, updateURL = true } = options;
+    const nextName = APPLY_NAMES.includes(name) ? name : APPLY_NAMES[0];
+    const index = APPLY_NAMES.indexOf(nextName);
+
+    activeApply = nextName;
+    applyTabList.style.setProperty('--sub-index', String(index));
+
+    applyTabButtons.forEach((tab, tabIndex) => {
+      const selected = tabIndex === index;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      if (selected && focus) tab.focus({ preventScroll: true });
+    });
+
+    applyPanels.forEach((applyPanel) => {
+      const selected = applyPanel.dataset.applyPanel === nextName;
+      if (selected) {
+        applyPanel.hidden = false;
+        applyPanel.classList.remove('is-active');
+        void applyPanel.offsetWidth;
+        applyPanel.classList.add('is-active');
+      } else {
+        applyPanel.hidden = true;
+        applyPanel.classList.remove('is-active');
+      }
+    });
+
+    if (updateURL) rememberApply(nextName);
+  }
+
+  applyTabList.addEventListener('click', (event) => {
+    const tab = event.target.closest('.subsegment');
+    if (tab) activateApply(tab.dataset.applyTab);
+  });
+
+  applyTabList.addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+
+    let index = APPLY_NAMES.indexOf(activeApply);
+    if (event.key === 'ArrowLeft') index = (index - 1 + APPLY_NAMES.length) % APPLY_NAMES.length;
+    else if (event.key === 'ArrowRight') index = (index + 1) % APPLY_NAMES.length;
+    else if (event.key === 'Home') index = 0;
+    else index = APPLY_NAMES.length - 1;
+
+    activateApply(APPLY_NAMES[index], { focus: true });
+  });
+
+  /* ------------------------------------------------------------------------
      One-click login: bound seats vs. unbound empty state.
      The client receives this state from the server; the prototype previews
-     the empty state with ?seats=none.
+     the empty state with ?seats=none and a longer list with ?seats=many.
      ------------------------------------------------------------------------ */
 
   const oneClickBound = $('#oneClickBound');
   const oneClickEmpty = $('#oneClickEmpty');
-  const noBoundSeats = initialParams.get('seats') === 'none';
+  const boundSeats = $('#boundSeats');
+  const boundSeatsWrap = $('#boundSeatsWrap');
+  const seatsMode = initialParams.get('seats');
+  const noBoundSeats = seatsMode === 'none';
+
+  const EXTRA_BOUND_SEATS = [
+    { exam: '2026 年冬季模拟考试 · 第二考场', seat: '2' },
+    { exam: '2026 年冬季模拟考试 · 第三考场', seat: '8' },
+    { exam: '2026 年冬季模拟考试 · 第四考场', seat: '15' },
+    { exam: '2026 年冬季模拟考试 · 第五考场', seat: '21' },
+    { exam: '2026 年冬季模拟考试 · 第六考场', seat: '33' },
+    { exam: '2026 年冬季模拟考试 · 第七考场', seat: '6' },
+    { exam: '2026 年冬季模拟考试 · 第八考场', seat: '18' },
+  ];
+
+  function renderExtraBoundSeats() {
+    EXTRA_BOUND_SEATS.forEach(({ exam, seat }) => {
+      const item = document.createElement('li');
+      item.className = 'bound-seat';
+
+      const meta = document.createElement('span');
+      meta.className = 'seat-meta';
+      const label = document.createElement('span');
+      label.className = 'seat-label';
+      label.textContent = '考场';
+      const name = document.createElement('strong');
+      name.className = 'seat-name';
+      name.textContent = exam;
+      meta.append(label, name);
+
+      const tile = document.createElement('span');
+      tile.className = 'seat-tile';
+      const tileLabel = document.createElement('span');
+      tileLabel.textContent = '座位号';
+      const tileNumber = document.createElement('strong');
+      tileNumber.textContent = seat;
+      tile.append(tileLabel, tileNumber);
+
+      item.append(meta, tile);
+      boundSeats.append(item);
+    });
+  }
+
+  if (seatsMode === 'many') renderExtraBoundSeats();
 
   oneClickBound.hidden = noBoundSeats;
   oneClickEmpty.hidden = !noBoundSeats;
+
+  /**
+   * The bound-seat list is read-only. When it overflows, make the list itself
+   * focusable so keyboard users can scroll it, and show a bottom fade while
+   * more rows remain below.
+   */
+  function syncBoundSeatsScroll() {
+    if (noBoundSeats || oneClickBound.hidden) return;
+    const scrollable = boundSeats.scrollHeight > boundSeats.clientHeight + 1;
+    boundSeats.tabIndex = scrollable ? 0 : -1;
+    boundSeatsWrap.dataset.moreBelow = String(
+      scrollable && boundSeats.scrollTop + boundSeats.clientHeight < boundSeats.scrollHeight - 1
+    );
+  }
+
+  boundSeats.addEventListener('scroll', syncBoundSeatsScroll, { passive: true });
+  window.addEventListener('resize', syncBoundSeatsScroll);
 
   /* ------------------------------------------------------------------------
      Candidate ID + password
@@ -152,17 +283,19 @@
   });
 
   /* ------------------------------------------------------------------------
-     Exam code: query first, then let the candidate fill in their information
+     Client application: step 1 queries the exam, step 2 shows the exam info
+     (with a back control and a collapsible notice) and the candidate form.
      ------------------------------------------------------------------------ */
 
   const examQueryForm = $('#examQueryForm');
   const examCodeInput = $('#examCodeInput');
   const examCodeError = $('#examCodeError');
-  const querySubmit = $('#querySubmit');
-  const examReset = $('#examReset');
-  const examDateText = $('#examDateText');
-  const examResultText = $('#examResultText');
+  const examQueryCard = $('#examQueryCard');
   const candidateGhost = $('#candidateGhost');
+  const examInfoCard = $('#examInfoCard');
+  const examInfoName = $('#examInfoName');
+  const examNotice = $('#examNotice');
+  const examBack = $('#examBack');
   const candidateCard = $('#candidateCard');
   const candidateForm = $('#candidateForm');
   const orgSelect = $('#orgSelect');
@@ -172,13 +305,7 @@
   const candidateName = $('#candidateName');
   const candidateNameError = $('#candidateNameError');
 
-  let examFound = false;
-
-  function syncQueryButton() {
-    querySubmit.classList.toggle('btn-primary', !examFound);
-    querySubmit.classList.toggle('btn-tinted', examFound);
-    querySubmit.textContent = examFound ? '重新查询' : '查询考试';
-  }
+  let examCodeForStepTwo = '';
 
   function clearCandidateErrors() {
     setError(orgSelect, orgError, '');
@@ -194,25 +321,30 @@
     clearCandidateErrors();
   }
 
-  function showCandidateCard() {
+  function playCardEntry(card) {
+    card.classList.remove('is-entering');
+    void card.offsetWidth;
+    card.classList.add('is-entering');
+  }
+
+  function showExamStep() {
+    examQueryCard.hidden = true;
     candidateGhost.hidden = true;
+    examInfoCard.hidden = false;
     candidateCard.hidden = false;
-    candidateCard.classList.remove('is-entering');
-    void candidateCard.offsetWidth;
-    candidateCard.classList.add('is-entering');
+    playCardEntry(examInfoCard);
+    playCardEntry(candidateCard);
+    examInfoName.focus({ preventScroll: true });
   }
 
-  function hideCandidateCard() {
+  function showQueryStep() {
+    examInfoCard.hidden = true;
     candidateCard.hidden = true;
+    examInfoCard.classList.remove('is-entering');
     candidateCard.classList.remove('is-entering');
+    examQueryCard.hidden = false;
     candidateGhost.hidden = false;
-  }
-
-  function invalidateExamResult() {
-    if (!examFound) return;
-    examFound = false;
-    hideCandidateCard();
-    syncQueryButton();
+    examCodeInput.focus({ preventScroll: true });
   }
 
   examQueryForm.addEventListener('submit', (event) => {
@@ -225,18 +357,20 @@
       return;
     }
 
-    // A newly queried exam starts with an empty candidate form.
-    clearCandidateFields();
-    examResultText.textContent = `${examDateText.textContent.trim()} · 考试号 ${code}`;
-    examFound = true;
-    showCandidateCard();
-    syncQueryButton();
+    // Returning to the same exam keeps the candidate fields; switching to
+    // another exam starts with a clean form and a collapsed notice.
+    if (code !== examCodeForStepTwo) {
+      examCodeForStepTwo = code;
+      clearCandidateFields();
+      examNotice.open = false;
+    }
+
+    showExamStep();
   });
 
-  examCodeInput.addEventListener('input', () => {
-    setError(examCodeInput, examCodeError, '');
-    invalidateExamResult();
-  });
+  examCodeInput.addEventListener('input', () => setError(examCodeInput, examCodeError, ''));
+
+  examBack.addEventListener('click', showQueryStep);
 
   orgSelect.addEventListener('change', () => {
     orgSelect.classList.toggle('is-placeholder', !orgSelect.value);
@@ -248,7 +382,7 @@
 
   candidateForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (!examFound) return;
+    if (candidateCard.hidden) return;
 
     const org = orgSelect.value;
     const no = candidateNo.value.trim();
@@ -270,15 +404,6 @@
       candidateName.focus();
     }
     // Submission to the server belongs to the Qt implementation.
-  });
-
-  examReset.addEventListener('click', () => {
-    examCodeInput.value = '';
-    setError(examCodeInput, examCodeError, '');
-    clearCandidateFields();
-    examFound = false;
-    hideCandidateCard();
-    syncQueryButton();
   });
 
   /* ------------------------------------------------------------------------
@@ -330,46 +455,107 @@
   });
 
   /* ------------------------------------------------------------------------
-     Help sheet
+     Startup: show a loading screen while the local file integrity check runs.
+     The client QR code is only revealed after the check completes.
+     Preview states: ?boot=loading (frozen) / ?boot=ready (skip) / default auto.
      ------------------------------------------------------------------------ */
 
-  const helpDialog = $('#helpDialog');
-  const helpOpen = $('#helpOpen');
-  const helpClose = $('#helpClose');
-  const helpDone = $('#helpDone');
-  let helpReturnFocus = null;
+  const bootView = $('#bootView');
+  const bootProgress = $('#bootProgress');
+  const bootProgressFill = $('#bootProgressFill');
+  const bootPercent = $('#bootPercent');
+  const bootStatus = $('#bootStatus');
+  const loginPanels = $('#loginPanels');
+  const pageSubtitle = $('#pageSubtitle');
+  const qrImage = $('#qrImage');
+  const qrPlaceholder = $('#qrPlaceholder');
+  const bootMode = initialParams.get('boot');
+  const BOOT_DURATION = 2400;
+  let bootTicker = null;
+  let bootFinishTimer = null;
 
-  function openHelp() {
-    helpReturnFocus = document.activeElement;
-    const rect = appWindow.getBoundingClientRect();
-    helpDialog.style.setProperty('--sheet-top', `${Math.max(8, Math.round(rect.top))}px`);
-    helpDialog.showModal();
-    helpClose.focus({ preventScroll: true });
+  function paintBootProgress(percent) {
+    const value = Math.max(0, Math.min(100, Math.round(percent)));
+    bootProgressFill.style.width = `${value}%`;
+    bootProgress.setAttribute('aria-valuenow', String(value));
+    bootProgress.setAttribute('aria-valuetext', `${value}%`);
+    bootPercent.textContent = `${value}%`;
   }
 
-  helpOpen.addEventListener('click', openHelp);
-  helpClose.addEventListener('click', () => helpDialog.close());
-  helpDone.addEventListener('click', () => helpDialog.close());
+  function setBootLoading() {
+    bootView.hidden = false;
+    tabList.hidden = true;
+    loginPanels.hidden = true;
+    pageSubtitle.textContent = '正在准备考试环境，请稍候。';
+    qrImage.hidden = true;
+    qrImage.classList.remove('is-generated');
+    qrPlaceholder.hidden = false;
+  }
 
-  helpDialog.addEventListener('click', (event) => {
-    if (event.target !== helpDialog) return;
-    const rect = helpDialog.getBoundingClientRect();
-    const inside =
-      event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
-    if (!inside) helpDialog.close();
-  });
+  function setBootReady() {
+    bootView.hidden = true;
+    tabList.hidden = false;
+    loginPanels.hidden = false;
+    pageSubtitle.textContent = '请选择登录方式。';
+    qrPlaceholder.hidden = true;
+    qrImage.hidden = false;
+    qrImage.classList.remove('is-generated');
+    void qrImage.offsetWidth;
+    qrImage.classList.add('is-generated');
+    syncBoundSeatsScroll();
+  }
 
-  helpDialog.addEventListener('close', () => {
-    if (helpReturnFocus && typeof helpReturnFocus.focus === 'function') {
-      helpReturnFocus.focus({ preventScroll: true });
+  function finishBoot() {
+    if (bootTicker) {
+      window.clearInterval(bootTicker);
+      bootTicker = null;
     }
-    helpReturnFocus = null;
-  });
+    if (bootFinishTimer) {
+      window.clearTimeout(bootFinishTimer);
+      bootFinishTimer = null;
+    }
+    setBootReady();
+  }
+
+  function startBoot() {
+    setBootLoading();
+
+    if (bootMode === 'loading') {
+      bootStatus.textContent = '正在校验客户端文件…';
+      paintBootProgress(64);
+      return;
+    }
+
+    if (bootMode === 'ready') {
+      bootStatus.textContent = '检查完成';
+      paintBootProgress(100);
+      finishBoot();
+      return;
+    }
+
+    // Default (or ?boot=auto): simulate the local integrity check, then enter login.
+    const startedAt = performance.now();
+    bootStatus.textContent = '正在校验客户端文件…';
+    paintBootProgress(0);
+    bootTicker = window.setInterval(() => {
+      const elapsed = performance.now() - startedAt;
+      paintBootProgress((elapsed / BOOT_DURATION) * 100);
+      if (elapsed >= BOOT_DURATION) {
+        window.clearInterval(bootTicker);
+        bootTicker = null;
+        bootStatus.textContent = '检查完成';
+        paintBootProgress(100);
+        bootFinishTimer = window.setTimeout(finishBoot, 200);
+      }
+    }, 40);
+  }
 
   /* ------------------------------------------------------------------------
      Initial state
      ------------------------------------------------------------------------ */
 
-  syncQueryButton();
+  activateApply(initialParams.get('apply') || APPLY_NAMES[0], { updateURL: false });
   activateTab(initialParams.get('tab') || TAB_NAMES[0], { updateURL: false });
+  syncBoundSeatsScroll();
+  startBoot();
 })();

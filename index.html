@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OMS 考试客户端 · 考生登录</title>
-  <meta name="description" content="OMS 考试客户端考生登录界面设计：常驻客户端二维码，以及扫码登录、考号密码登录、一键登录与考试码申请登录。">
+  <meta name="description" content="OMS 考试客户端考生登录界面设计：常驻客户端二维码，以及扫码登录、考号密码登录、一键登录与申请登录（手机申请 / 客户端申请）。">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="assets/app-icon.png" type="image/png">
   <link rel="preload" href="assets/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,10 +33,11 @@
       <path d="M16 3v4M8 3v4M3.5 9.5h17"/>
       <path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/>
     </symbol>
-    <symbol id="icon-reset" viewBox="0 0 24 24">
-      <path d="M4 4.5V9h4.5"/>
-      <path d="M4.4 9A8 8 0 1 1 4.5 14"/>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5V12l3 2"/>
     </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
     <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
     <symbol id="icon-globe" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="8.5"/>
@@ -46,6 +47,10 @@
       <circle cx="12" cy="12" r="8.7"/>
       <path d="M9.6 9.3a2.5 2.5 0 1 1 4 2c-.9.6-1.6 1.1-1.6 2.2"/>
       <path d="M12 16.8h.01"/>
+    </symbol>
+    <symbol id="icon-shield-check" viewBox="0 0 24 24">
+      <path d="M12 2.8 4.8 5.7v5.6c0 4.5 2.9 8 7.2 9.9 4.3-1.9 7.2-5.4 7.2-9.9V5.7L12 2.8Z"/>
+      <path d="m8.8 12 2.2 2.2 4.2-4.4"/>
     </symbol>
     <symbol id="icon-lock" viewBox="0 0 24 24">
       <rect x="5" y="10.5" width="14" height="10" rx="3"/>
@@ -69,23 +74,15 @@
       <path d="M7 7h.01M17 7h.01M7 17h.01"/>
       <path d="M14 14h2.5v2.5H14zM18.5 14H20v2.5M14 18.5V20h2.5M18.5 18.5H20V20"/>
     </symbol>
-    <symbol id="icon-bolt" viewBox="0 0 24 24">
-      <path d="M13.2 2.8 4.8 13.4h6.1l-1 7.8 9.2-11.6h-6.3l.4-6.8Z"/>
-    </symbol>
     <symbol id="icon-seat" viewBox="0 0 24 24">
       <path d="M7 11V6.5A2.5 2.5 0 0 1 9.5 4h5A2.5 2.5 0 0 1 17 6.5V11"/>
       <path d="M4.5 11h15v4.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2Z"/>
       <path d="M7.5 17.5V21M16.5 17.5V21"/>
     </symbol>
-    <symbol id="icon-key" viewBox="0 0 24 24">
-      <circle cx="8" cy="15.5" r="4"/>
-      <path d="m11 12.5 8.5-8.5M16 7.5l2.5 2.5M13.5 10l2 2"/>
+    <symbol id="icon-phone" viewBox="0 0 24 24">
+      <rect x="6.5" y="2.5" width="11" height="19" rx="3"/>
+      <path d="M10.5 5.4h3M10.6 18.6h2.8"/>
     </symbol>
-    <symbol id="icon-doc" viewBox="0 0 24 24">
-      <path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5Z"/>
-      <path d="M14 3.5V8h4M9 12.5h6M9 16h4"/>
-    </symbol>
-    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 6.5"/></symbol>
   </svg>
 
   <div class="stage">
@@ -123,13 +120,18 @@
               <span class="qr-ring qr-ring-b" aria-hidden="true"></span>
               <span class="qr-halo" aria-hidden="true"></span>
               <div class="qr-frame">
-                <img id="qrImage" src="assets/qr-login-a.svg" width="216" height="216" alt="客户端二维码，供监考员使用 OMS 监考小程序扫码登录">
+                <div class="qr-placeholder" id="qrPlaceholder">
+                  <svg class="icon qr-placeholder-icon" aria-hidden="true"><use href="#icon-qr"></use></svg>
+                  <span class="qr-placeholder-text">二维码尚未生成</span>
+                  <span class="qr-placeholder-shimmer" aria-hidden="true"></span>
+                </div>
+                <img id="qrImage" src="assets/qr-login-a.svg" width="216" height="216" alt="客户端二维码，供监考员使用 OMS 监考小程序扫码登录" hidden>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- 右侧：扫码登录说明、考号密码登录、一键登录 -->
+        <!-- 右侧：扫码登录说明、考号密码登录、一键登录、申请登录 -->
         <section class="method-pane" aria-labelledby="loginHeading">
           <div class="method-motif-layer" aria-hidden="true">
             <div class="method-motif">
@@ -143,25 +145,48 @@
             <header class="page-head">
               <div class="page-head-copy">
                 <h1 id="loginHeading">欢迎参加考试</h1>
-                <p>请选择登录方式。</p>
+                <p id="pageSubtitle">正在准备考试环境，请稍候。</p>
               </div>
             </header>
 
-            <div class="segmented" id="loginTabs" role="tablist" aria-label="登录方式" style="--seg-index: 0;">
+            <!-- 启动加载：检查本地文件完整性，完成后进入登录界面并生成二维码 -->
+            <div class="boot-view" id="bootView">
+              <div class="surface boot-card">
+                <div class="boot-card-head">
+                  <span class="boot-badge" aria-hidden="true">
+                    <svg class="icon"><use href="#icon-shield-check"></use></svg>
+                  </span>
+                  <div>
+                    <h2 id="bootTitle">检查本地文件完整性</h2>
+                    <p>正在校验考试客户端所需文件，请稍候。</p>
+                  </div>
+                </div>
+
+                <div class="boot-progress" id="bootProgress" role="progressbar" aria-labelledby="bootTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%">
+                  <span class="boot-progress-fill" id="bootProgressFill"></span>
+                </div>
+
+                <div class="boot-progress-meta">
+                  <span id="bootStatus">正在校验客户端文件…</span>
+                  <strong id="bootPercent">0%</strong>
+                </div>
+
+                <p class="boot-note">检查完成后将自动进入登录界面，请保持客户端打开。</p>
+              </div>
+            </div>
+
+            <div class="segmented" id="loginTabs" role="tablist" aria-label="登录方式" style="--seg-index: 0;" hidden>
               <span class="segmented-thumb" aria-hidden="true"></span>
               <button class="segment" id="tab-qr" type="button" role="tab" aria-selected="true" aria-controls="panel-qr" tabindex="0" data-tab="qr">扫码登录</button>
               <button class="segment" id="tab-password" type="button" role="tab" aria-selected="false" aria-controls="panel-password" tabindex="-1" data-tab="password">考号密码登录</button>
               <button class="segment" id="tab-oneclick" type="button" role="tab" aria-selected="false" aria-controls="panel-oneclick" tabindex="-1" data-tab="oneclick">一键登录</button>
-              <button class="segment" id="tab-exam" type="button" role="tab" aria-selected="false" aria-controls="panel-exam" tabindex="-1" data-tab="exam">考试码申请登录</button>
+              <button class="segment" id="tab-exam" type="button" role="tab" aria-selected="false" aria-controls="panel-exam" tabindex="-1" data-tab="exam">申请登录</button>
             </div>
 
-            <div class="panels">
+            <div class="panels" id="loginPanels" hidden>
               <!-- 扫码登录（默认） -->
               <section class="panel is-active" id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" data-panel="qr">
                 <div class="surface instruction-panel">
-                  <span class="instruction-icon" aria-hidden="true">
-                    <svg class="icon"><use href="#icon-qr"></use></svg>
-                  </span>
                   <h2>请让监考员使用 OMS 监考小程序扫码登录</h2>
                   <p>二维码长期有效，无需刷新；左侧能显示二维码，即表示客户端已连接成功。</p>
                   <p class="helper-note">可点击底栏的“微信小程序二维码”，用微信扫码打开小程序。</p>
@@ -174,7 +199,6 @@
                   <form class="form" id="passwordForm" novalidate autocomplete="off">
                     <div class="panel-head">
                       <h2>考号密码登录</h2>
-                      <p>请输入报名时分配的考号与密码。</p>
                     </div>
 
                     <div class="field">
@@ -206,37 +230,31 @@
               <section class="panel" id="panel-oneclick" role="tabpanel" aria-labelledby="tab-oneclick" data-panel="oneclick" hidden>
                 <div class="surface panel-surface" id="oneClickBound">
                   <h2 class="panel-message">此客户端已绑定以下考场和座位，请等待监考员操作</h2>
-                  <ul class="bound-seats" aria-label="已绑定的考场和座位">
-                    <li class="bound-seat">
-                      <span class="seat-tile">
-                        <span>座位号</span>
-                        <strong>30</strong>
-                      </span>
-                      <span class="seat-meta">
-                        <span class="seat-label">考场</span>
-                        <strong class="seat-name">oms模拟测试</strong>
-                      </span>
-                      <span class="bound-badge">
-                        <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
-                        <span>已绑定</span>
-                      </span>
-                    </li>
+                  <div class="bound-seats-wrap" id="boundSeatsWrap">
+                    <ul class="bound-seats" id="boundSeats" aria-label="已绑定的考场和座位">
+                      <li class="bound-seat">
+                        <span class="seat-meta">
+                          <span class="seat-label">考场</span>
+                          <strong class="seat-name">oms模拟测试</strong>
+                        </span>
+                        <span class="seat-tile">
+                          <span>座位号</span>
+                          <strong>30</strong>
+                        </span>
+                      </li>
 
-                    <li class="bound-seat">
-                      <span class="seat-tile">
-                        <span>座位号</span>
-                        <strong>1</strong>
-                      </span>
-                      <span class="seat-meta">
-                        <span class="seat-label">考场</span>
-                        <strong class="seat-name">asmn1</strong>
-                      </span>
-                      <span class="bound-badge">
-                        <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
-                        <span>已绑定</span>
-                      </span>
-                    </li>
-                  </ul>
+                      <li class="bound-seat">
+                        <span class="seat-meta">
+                          <span class="seat-label">考场</span>
+                          <strong class="seat-name">asmn1</strong>
+                        </span>
+                        <span class="seat-tile">
+                          <span>座位号</span>
+                          <strong>1</strong>
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
 
                 <div class="surface oneclick-empty" id="oneClickEmpty" hidden>
@@ -248,105 +266,156 @@
                 </div>
               </section>
 
-              <!-- 考试码申请登录：先查询考试，再填写考生信息 -->
+              <!-- 申请登录：再分手机申请与客户端申请 -->
               <section class="panel" id="panel-exam" role="tabpanel" aria-labelledby="tab-exam" data-panel="exam" hidden>
-                <div class="exam-stack">
-                  <div class="surface panel-surface exam-card">
-                    <form class="form" id="examQueryForm" novalidate autocomplete="off">
-                      <div class="section-head">
-                        <span class="step-badge" aria-hidden="true">1</span>
-                        <div>
-                          <h2>查询考试</h2>
-                          <p>选择考试日期并输入考试号，查询对应的考试信息。</p>
-                        </div>
+                <div class="subsegmented" id="applyTabs" role="tablist" aria-label="申请方式" style="--sub-index: 0;">
+                  <span class="subsegmented-thumb" aria-hidden="true"></span>
+                  <button class="subsegment" id="apply-tab-mobile" type="button" role="tab" aria-selected="true" aria-controls="apply-panel-mobile" tabindex="0" data-apply-tab="mobile">手机申请</button>
+                  <button class="subsegment" id="apply-tab-client" type="button" role="tab" aria-selected="false" aria-controls="apply-panel-client" tabindex="-1" data-apply-tab="client">客户端申请</button>
+                </div>
+
+                <div class="apply-panels">
+                  <!-- 手机申请：用手机微信扫描考试提供的考试码，按后续提示继续 -->
+                  <section class="apply-panel is-active" id="apply-panel-mobile" role="tabpanel" aria-labelledby="apply-tab-mobile" data-apply-panel="mobile">
+                    <div class="surface apply-mobile">
+                      <div class="apply-mobile-visual" aria-hidden="true">
+                        <svg class="icon apply-mobile-phone"><use href="#icon-phone"></use></svg>
+                        <span class="apply-mobile-qr"><svg class="icon"><use href="#icon-qr"></use></svg></span>
+                      </div>
+                      <h2>使用手机微信扫描考试码</h2>
+                      <p>请使用手机微信扫描考试提供的考试码，然后根据后续提示继续申请。</p>
+                    </div>
+                  </section>
+
+                  <!-- 客户端申请：填写考试号 → 下一步 → 核对考试信息与填写考生信息 -->
+                  <section class="apply-panel" id="apply-panel-client" role="tabpanel" aria-labelledby="apply-tab-client" data-apply-panel="client" hidden>
+                    <div class="exam-stack">
+                      <!-- 第 1 步：查询考试 -->
+                      <div class="surface panel-surface exam-card" id="examQueryCard">
+                        <form class="form" id="examQueryForm" novalidate autocomplete="off">
+                          <div class="section-head">
+                            <span class="step-badge" aria-hidden="true">1</span>
+                            <div>
+                              <h2>查询考试</h2>
+                              <p>选择考试日期并输入考试号，查询对应的考试信息。</p>
+                            </div>
+                          </div>
+
+                          <div class="field-row">
+                            <div class="field">
+                              <span class="field-label">考试日期</span>
+                              <div class="date-field">
+                                <span id="examDateText">2026年12月28日</span>
+                                <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+                              </div>
+                            </div>
+
+                            <div class="field">
+                              <label for="examCodeInput">考试号</label>
+                              <div class="input-wrap">
+                                <input id="examCodeInput" name="examCode" type="text" placeholder="例如 0001" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="examCodeError">
+                              </div>
+                              <p class="field-error" id="examCodeError" role="alert" hidden></p>
+                            </div>
+                          </div>
+
+                          <button class="btn btn-primary btn-block" id="querySubmit" type="submit">下一步</button>
+                        </form>
                       </div>
 
-                      <div class="field-row">
-                        <div class="field">
-                          <span class="field-label">考试日期</span>
-                          <div class="date-field">
-                            <span id="examDateText">2026年12月28日</span>
-                            <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+                      <div class="surface candidate-ghost" id="candidateGhost">
+                        <div class="section-head">
+                          <span class="step-badge step-badge--quiet" aria-hidden="true">2</span>
+                          <div>
+                            <h2>考试信息与考生信息</h2>
+                            <p>点击“下一步”后，将在此显示考试信息，并填写单位、考号与姓名。</p>
                           </div>
                         </div>
+                      </div>
 
-                        <div class="field">
-                          <label for="examCodeInput">考试号</label>
-                          <div class="input-wrap">
-                            <input id="examCodeInput" name="examCode" type="text" placeholder="例如 0001" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="examCodeError">
+                      <!-- 第 2 步：上方考试信息（可后退），下方考生信息表单 -->
+                      <div class="surface panel-surface exam-card exam-info" id="examInfoCard" hidden>
+                        <div class="exam-info-head">
+                          <div class="section-head">
+                            <span class="step-badge" aria-hidden="true">2</span>
+                            <div>
+                              <h2>考试信息</h2>
+                              <p>请核对考试名称、考试时间与考试须知。</p>
+                            </div>
                           </div>
-                          <p class="field-error" id="examCodeError" role="alert" hidden></p>
+                          <button class="btn btn-plain exam-info-back" id="examBack" type="button">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+                            <span>后退</span>
+                          </button>
                         </div>
+
+                        <h3 class="exam-info-name" id="examInfoName" tabindex="-1">2026 年 OMS 模拟考试（一）</h3>
+                        <p class="exam-info-time">
+                          <svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg>
+                          <span class="exam-info-time-label">考试时间</span>
+                          <strong>2026年12月28日 09:00 – 11:00</strong>
+                        </p>
+
+                        <details class="exam-notice" id="examNotice">
+                          <summary>
+                            <span>考试须知</span>
+                            <svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                          </summary>
+                          <ol class="exam-notice-list">
+                            <li>请提前 15 分钟到达考场，凭准考证和有效身份证件入场。</li>
+                            <li>考试开始 15 分钟后禁止入场，考试结束前 30 分钟方可交卷离场。</li>
+                            <li>严禁携带手机、智能手表等电子设备及与考试无关的资料进入考场。</li>
+                            <li>请自觉遵守考场纪律，服从监考员安排。</li>
+                          </ol>
+                        </details>
                       </div>
 
-                      <div class="action-row">
-                        <button class="btn btn-primary" id="querySubmit" type="submit">查询考试</button>
-                        <button class="btn btn-plain" id="examReset" type="button">
-                          <svg class="icon" aria-hidden="true"><use href="#icon-reset"></use></svg>
-                          <span>重置考试信息</span>
-                        </button>
-                      </div>
-                    </form>
-                  </div>
+                      <div class="surface panel-surface exam-card" id="candidateCard" hidden>
+                        <form class="form" id="candidateForm" novalidate autocomplete="off">
+                          <div class="section-head">
+                            <div>
+                              <h2>填写考生信息</h2>
+                              <p>请填写单位、考号与姓名，然后申请登录。</p>
+                            </div>
+                          </div>
 
-                  <div class="surface candidate-ghost" id="candidateGhost">
-                    <div class="section-head">
-                      <span class="step-badge step-badge--quiet" aria-hidden="true">2</span>
-                      <div>
-                        <h2>填写考生信息</h2>
-                        <p>查询考试后，在此填写单位、考号与姓名。</p>
+                          <div class="field-row field-row--three">
+                            <div class="field">
+                              <label for="orgSelect">单位</label>
+                              <div class="select-wrap">
+                                <select id="orgSelect" name="org" class="is-placeholder" aria-required="true" aria-describedby="orgError">
+                                  <option value="" disabled selected>请选择单位</option>
+                                  <option value="OMS 模拟测试中心">OMS 模拟测试中心</option>
+                                  <option value="示例单位 A">示例单位 A</option>
+                                  <option value="示例单位 B">示例单位 B</option>
+                                </select>
+                                <svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                              </div>
+                              <p class="field-error" id="orgError" role="alert" hidden></p>
+                            </div>
+
+                            <div class="field">
+                              <label for="candidateNo">考号</label>
+                              <div class="input-wrap">
+                                <input id="candidateNo" name="candidateNo" type="text" placeholder="请输入考号" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="candidateNoError">
+                              </div>
+                              <p class="field-error" id="candidateNoError" role="alert" hidden></p>
+                            </div>
+
+                            <div class="field">
+                              <label for="candidateName">姓名</label>
+                              <div class="input-wrap">
+                                <input id="candidateName" name="candidateName" type="text" placeholder="请输入姓名" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="candidateNameError">
+                              </div>
+                              <p class="field-error" id="candidateNameError" role="alert" hidden></p>
+                            </div>
+                          </div>
+
+                          <button class="btn btn-primary btn-block" id="applySubmit" type="submit">申请登录</button>
+                        </form>
                       </div>
                     </div>
-                  </div>
-
-                  <div class="surface panel-surface exam-card" id="candidateCard" hidden>
-                    <form class="form" id="candidateForm" novalidate autocomplete="off">
-                      <div class="section-head">
-                        <span class="step-badge" aria-hidden="true">2</span>
-                        <div>
-                          <h2>填写考生信息</h2>
-                          <p class="exam-result">
-                            <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
-                            <span>已查询到考试：<span id="examResultText">2026年12月28日 · 考试号 0001</span></span>
-                          </p>
-                        </div>
-                      </div>
-
-                      <div class="field-row field-row--three">
-                        <div class="field">
-                          <label for="orgSelect">单位</label>
-                          <div class="select-wrap">
-                            <select id="orgSelect" name="org" class="is-placeholder" aria-required="true" aria-describedby="orgError">
-                              <option value="" disabled selected>请选择单位</option>
-                              <option value="OMS 模拟测试中心">OMS 模拟测试中心</option>
-                              <option value="示例单位 A">示例单位 A</option>
-                              <option value="示例单位 B">示例单位 B</option>
-                            </select>
-                            <svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
-                          </div>
-                          <p class="field-error" id="orgError" role="alert" hidden></p>
-                        </div>
-
-                        <div class="field">
-                          <label for="candidateNo">考号</label>
-                          <div class="input-wrap">
-                            <input id="candidateNo" name="candidateNo" type="text" placeholder="请输入考号" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="candidateNoError">
-                          </div>
-                          <p class="field-error" id="candidateNoError" role="alert" hidden></p>
-                        </div>
-
-                        <div class="field">
-                          <label for="candidateName">姓名</label>
-                          <div class="input-wrap">
-                            <input id="candidateName" name="candidateName" type="text" placeholder="请输入姓名" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="candidateNameError">
-                          </div>
-                          <p class="field-error" id="candidateNameError" role="alert" hidden></p>
-                        </div>
-                      </div>
-
-                      <button class="btn btn-primary btn-block" id="applySubmit" type="submit">申请登录</button>
-                    </form>
-                  </div>
+                  </section>
                 </div>
               </section>
             </div>
@@ -378,10 +447,11 @@
             </div>
           </div>
 
-          <button class="footer-link" id="helpOpen" type="button" aria-haspopup="dialog">
+          <a class="footer-link" id="helpLink" href="https://oms.pintia.cn/faq" target="_blank" rel="noopener noreferrer">
             <svg class="icon" aria-hidden="true"><use href="#icon-help"></use></svg>
             <span>使用帮助</span>
-          </button>
+            <span class="sr-only">（在新窗口打开）</span>
+          </a>
           <span class="status-divider" aria-hidden="true"></span>
           <label class="language-control">
             <svg class="icon" aria-hidden="true"><use href="#icon-globe"></use></svg>
@@ -395,67 +465,6 @@
       </footer>
     </main>
   </div>
-
-  <!-- 使用帮助：以桌面 sheet 的方式从窗口顶部滑入 -->
-  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle">
-    <div class="sheet">
-      <header class="sheet-head">
-        <div>
-          <h2 id="helpTitle">使用帮助</h2>
-          <p>OMS 考试客户端</p>
-        </div>
-        <button class="icon-button sheet-close" id="helpClose" type="button" aria-label="关闭帮助">
-          <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
-        </button>
-      </header>
-
-      <div class="sheet-body">
-        <p class="sheet-lead">窗口左侧始终显示客户端二维码；也可以选择其他方式登录。点击底栏的“微信小程序二维码”，可用微信扫码打开 OMS 监考小程序。</p>
-
-        <ul class="help-list">
-          <li class="help-item">
-            <span class="help-icon" aria-hidden="true"><svg class="icon"><use href="#icon-qr"></use></svg></span>
-            <div>
-              <h3>扫码登录</h3>
-              <p>请让监考员使用 OMS 监考小程序扫描左侧二维码。二维码长期有效，无需刷新；能显示二维码即表示客户端已连接成功。</p>
-            </div>
-          </li>
-          <li class="help-item">
-            <span class="help-icon" aria-hidden="true"><svg class="icon"><use href="#icon-key"></use></svg></span>
-            <div>
-              <h3>考号密码登录</h3>
-              <p>输入报名时分配的考号与密码，然后点击“登录”。</p>
-            </div>
-          </li>
-          <li class="help-item">
-            <span class="help-icon" aria-hidden="true"><svg class="icon"><use href="#icon-seat"></use></svg></span>
-            <div>
-              <h3>一键登录</h3>
-              <p>客户端已绑定考场座位时，这里会列出绑定信息，请等待监考员操作；未绑定时，请监考员先使用 OMS 监考小程序绑定。</p>
-            </div>
-          </li>
-          <li class="help-item">
-            <span class="help-icon" aria-hidden="true"><svg class="icon"><use href="#icon-doc"></use></svg></span>
-            <div>
-              <h3>考试码申请登录</h3>
-              <p>先选择考试日期并输入考试号查询考试，查到后再填写单位、考号与姓名，申请登录。</p>
-            </div>
-          </li>
-          <li class="help-item">
-            <span class="help-icon" aria-hidden="true"><svg class="icon"><use href="#icon-bolt"></use></svg></span>
-            <div>
-              <h3>微信小程序二维码</h3>
-              <p>点击底栏的“微信小程序二维码”，用微信扫码打开 OMS 监考小程序。未绑定时，监考员可打开小程序完成绑定。</p>
-            </div>
-          </li>
-        </ul>
-      </div>
-
-      <footer class="sheet-foot">
-        <button class="btn btn-primary" id="helpDone" type="button">完成</button>
-      </footer>
-    </div>
-  </dialog>
 
   <script src="app.js"></script>
 </body>

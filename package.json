@@ -1,0 +1,14 @@
+{
+  "name": "oms-login-prototype",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OMS 考试客户端考生登录界面设计原型与自动化检查",
+  "scripts": {
+    "test": "node tests/verify.js",
+    "screenshots": "node tests/screenshots.js"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "puppeteer-core": "^26.3.0"
+  }
+}
