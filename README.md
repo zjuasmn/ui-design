@@ -340,13 +340,13 @@ assets/
 screenshots/                最终界面图与状态图（13 张）
 reference/                  原始三张截图（仅供对照）
 tests/                      自动化检查代码（verify.js / screenshots.js / browser.js / README.md）
-scripts/deploy.js           部署脚本：把 index.html 及其所需资源复制到 dist/
+scripts/deploy.js           部署脚本：生成 dist/ 目录列表页，并把登录原型复制到 dist/oms-client-redesign/
 .github/workflows/
   deploy-pages.yml          GitHub Actions：构建 dist/，上传预览产物并在可用时发布到 GitHub Pages
 package.json                本地检查与部署脚本入口（npm test / npm run screenshots / npm run deploy）
 package-lock.json           检查依赖的锁定版本
 README.md                   本说明
-dist/                       部署产物（npm run deploy 生成，已在 .gitignore 中忽略）
+dist/                       部署产物（npm run deploy 生成，已在 .gitignore 中忽略）：index.html 目录页 + oms-client-redesign/
 ```
 
 - 直接双击 `index.html` 查看，不需要构建或联网。若浏览器因 `file://` 限制不加载随包的 Inter 字体，页面会回退到系统字体；需要与截图完全一致的字体渲染时，可在该目录启动任意静态服务器后访问。
@@ -360,9 +360,14 @@ dist/                       部署产物（npm run deploy 生成，已在 .gitig
 npm run deploy
 ```
 
-`scripts/deploy.js` 先清空 `dist/`，再复制 `index.html`、`styles.css`、`app.js`，并自动收集 HTML 的 `src` / `href` 与 CSS 的 `url()` / `@import` 引用到的资源（`assets/` 下的图片、字体及字体许可证），保留原目录结构。以后页面新增的资源只要被引用就会自动带上；引用了不存在的本地文件时脚本直接报错退出。`exam.html` 不包含在部署范围内。
+`scripts/deploy.js` 先清空 `dist/`，然后：
 
-`dist/` 是生成物，已在 `.gitignore` 中忽略。部署后可用任意静态服务器预览，例如 `npx serve dist`。
+- 生成 `dist/index.html`：可点击的子目录列表页，列出 `dist/` 下包含 `index.html` 的设计子目录；
+- 把登录原型复制到 `dist/oms-client-redesign/`：`index.html`、`styles.css`、`app.js`，以及 HTML 的 `src` / `href` 与 CSS 的 `url()` / `@import` 引用到的资源（`assets/` 下的图片、字体及字体许可证），保留原目录结构。
+
+以后页面新增的资源只要被引用就会自动带上；引用了不存在的本地文件时脚本直接报错退出。`exam.html` 不包含在部署范围内。
+
+`dist/` 是生成物，已在 `.gitignore` 中忽略。部署后可用任意静态服务器预览，例如 `npx serve dist`：根路径显示子目录列表，点击 `oms-client-redesign/`（或直接访问 `http://localhost:3000/oms-client-redesign/`）查看登录原型。
 
 ### GitHub Pages 预览
 
@@ -371,7 +376,12 @@ npm run deploy
 1. 将 `dist/` 作为 `dist-preview` 产物上传到 Actions（保留 30 天，可在运行页面下载）；
 2. 仓库可用 GitHub Pages 时，自动将其发布到 Pages（公开仓库，或支持私有 Pages 的计划）。
 
-> 私有仓库的 GitHub Pages 需要 Pro 计划；若当前不可用，工作流只上传产物并跳过发布步骤，并在日志中给出提示。仓库改为公开后重新运行工作流，即可通过 `https://<用户名>.github.io/<仓库>/` 在线预览。
+在线地址：
+
+- 子目录列表：<https://zjuasmn.github.io/ui-design/>
+- 登录原型：<https://zjuasmn.github.io/ui-design/oms-client-redesign/>（状态参数接在 `index.html` 后，例如 `oms-client-redesign/index.html?tab=password&boot=ready`）
+
+> 私有仓库的 GitHub Pages 需要 Pro 计划；若当前不可用，工作流只上传产物并跳过发布步骤，并在日志中给出提示。
 
 **需要确认**
 
