@@ -51,7 +51,7 @@ function check(name, pass, detail = '') {
   const browser = await puppeteer.launch({
     executablePath: CHROME,
     headless: true,
-    args: ['--no-sandbox', '--force-color-profile=srgb'],
+    args: ['--no-sandbox', '--disable-gpu', '--force-color-profile=srgb'],
     defaultViewport: { width: 1600, height: 1080, deviceScaleFactor: 1 },
   });
   const page = await browser.newPage();

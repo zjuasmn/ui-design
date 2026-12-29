@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OMS 考试客户端 · 考试中</title>
+  <meta name="description" content="OMS 考试客户端登录成功后的考试界面设计：内嵌 PTA 考试页面的浏览器外壳、监考摄像头浮窗与结束考试确认。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/app-icon.png" type="image/png">
+  <link rel="preload" href="assets/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Apply the appearance before first paint so there is no flash.
+    (function () {
+      var theme = 'light';
+      try {
+        var q = new URLSearchParams(location.search).get('theme');
+        if (q === 'light' || q === 'dark') theme = q;
+        else if (window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="exam.css">
+</head>
+<body>
+  <!-- Reusable line icons, drawn in the spirit of a calm desktop symbol set. -->
+  <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-square" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.2"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24">
+      <path d="M20 11.2A8.2 8.2 0 0 0 5.6 6.4L4 8"/>
+      <path d="M4 4v4h4"/>
+      <path d="M4 12.8a8.2 8.2 0 0 0 14.4 4.8L20 16"/>
+      <path d="M20 20v-4h-4"/>
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10.5" width="14" height="10" rx="3"/>
+      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>
+      <path d="M12 14.5v2"/>
+    </symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="3.7"/>
+      <path d="M4.6 20.2c.8-3.6 3.8-5.9 7.4-5.9s6.6 2.3 7.4 5.9"/>
+    </symbol>
+    <symbol id="icon-monitor" viewBox="0 0 24 24">
+      <rect x="3.5" y="4.5" width="17" height="12" rx="2.4"/>
+      <path d="M9 20h6M12 16.5V20"/>
+    </symbol>
+    <symbol id="icon-clipboard" viewBox="0 0 24 24">
+      <rect x="4.5" y="5" width="15" height="15.5" rx="2.8"/>
+      <path d="M9 5V3.8h6V5"/>
+      <path d="M9 11h6M9 15h4"/>
+    </symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+      <path d="M12 3.8 21 19.2H3Z"/>
+      <path d="M12 9.6v4.5"/>
+      <path d="M12 16.9h.01"/>
+    </symbol>
+    <symbol id="icon-check-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="m8.3 12.2 2.5 2.5 4.9-5.1"/>
+    </symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.7"/>
+      <path d="M9.6 9.3a2.5 2.5 0 1 1 4 2c-.9.6-1.6 1.1-1.6 2.2"/>
+      <path d="M12 16.8h.01"/>
+    </symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M3.5 12h17M12 3.5c2.3 2.3 3.4 5.2 3.4 8.5s-1.1 6.2-3.4 8.5c-2.3-2.3-3.4-5.2-3.4-8.5S9.7 5.8 12 3.5Z"/>
+    </symbol>
+    <symbol id="icon-qr" viewBox="0 0 24 24">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/>
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/>
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/>
+      <path d="M7 7h.01M17 7h.01M7 17h.01"/>
+      <path d="M14 14h2.5v2.5H14zM18.5 14H20v2.5M14 18.5V20h2.5M18.5 18.5H20V20"/>
+    </symbol>
+  </svg>
+
+  <div class="stage">
+    <div class="stage-ambient" aria-hidden="true">
+      <span class="orb orb-a"></span>
+      <span class="orb orb-b"></span>
+      <span class="orb orb-c"></span>
+      <span class="orb orb-d"></span>
+    </div>
+
+    <main class="app-window exam-window" id="examWindow" aria-label="OMS 考试客户端 · 考试中">
+      <header class="titlebar">
+        <div class="app-identity">
+          <img class="app-icon" src="assets/app-icon.png" width="26" height="26" alt="">
+          <span class="app-title">OMS 考试客户端</span>
+          <span class="exam-state" id="examStatePill">
+            <span class="exam-state-dot" aria-hidden="true"></span>
+            <span id="examStateText">考试中</span>
+          </span>
+        </div>
+        <div class="exam-context" role="group" aria-label="当前考试信息">
+          <svg class="icon exam-context-icon" aria-hidden="true"><use href="#icon-clipboard"></use></svg>
+          <strong class="exam-context-title" title="监考系统普通用户流程测试题目集">监考系统普通用户流程测试题目集</strong>
+          <span class="exam-context-meta">
+            <span class="exam-context-account">
+              <svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
+              <span class="exam-context-key">账号</span>
+              <span>online-test-0003</span>
+            </span>
+            <span class="exam-seat">座位 <strong>3</strong></span>
+          </span>
+        </div>
+        <div class="window-actions" aria-hidden="true">
+          <span class="window-action"><svg class="icon"><use href="#icon-minus"></use></svg></span>
+          <span class="window-action"><svg class="icon"><use href="#icon-square"></use></svg></span>
+          <span class="window-action is-close"><svg class="icon"><use href="#icon-close"></use></svg></span>
+        </div>
+      </header>
+
+      <div class="window-body exam-body">
+        <!-- 浏览器外壳：只保留一行工具栏；考试名、账号与座位放在标题栏 -->
+        <div class="browser-chrome" id="browserChrome">
+          <div class="browser-toolbar" role="group" aria-label="考试浏览器工具栏">
+            <div class="nav-group" role="group" aria-label="页面导航">
+              <button class="tool-button" id="navBack" type="button" aria-label="后退" title="后退" disabled>
+                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+              </button>
+              <button class="tool-button" id="navForward" type="button" aria-label="前进" title="前进" disabled>
+                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+              </button>
+              <button class="tool-button" id="reloadButton" type="button" aria-label="刷新页面（Ctrl+R）" title="刷新页面（Ctrl+R）">
+                <svg class="icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
+              </button>
+            </div>
+
+            <div class="address-bar" role="group" aria-label="当前页面地址">
+              <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+              <span class="sr-only">安全连接：</span>
+              <span class="address-value">https://pta-oms.pintia.cn/exam</span>
+            </div>
+
+            <div class="zoom-group" role="group" aria-label="页面缩放">
+              <button class="tool-button" id="zoomOut" type="button" aria-label="缩小页面（Ctrl+减号）" title="缩小页面（Ctrl+减号）">
+                <svg class="icon" aria-hidden="true"><use href="#icon-minus"></use></svg>
+              </button>
+              <output class="zoom-value" id="zoomValue" aria-live="polite" aria-label="当前缩放">100%</output>
+              <button class="tool-button" id="zoomIn" type="button" aria-label="放大页面（Ctrl+加号）" title="放大页面（Ctrl+加号）">
+                <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+              </button>
+            </div>
+
+            <button class="end-exam-button" id="endExamButton" type="button" aria-haspopup="dialog" aria-controls="endDialog">结束考试</button>
+          </div>
+          <span class="sr-only" id="browserStatus" role="status" aria-live="polite"></span>
+        </div>
+
+        <!-- 内嵌 PTA 考试页；摄像头浮窗固定在网页之上，不随网页滚动或缩放 -->
+        <div class="browser-stage" id="browserStage">
+          <div class="web-viewport" id="webViewport" role="region" aria-label="PTA 考试页面（内嵌网页，可滚动）" tabindex="0">
+            <div class="web-page" id="webPage">
+              <header class="pta-header">
+                <div class="pta-brand">
+                  <span class="pta-mark" aria-hidden="true">
+                    <svg class="icon"><use href="#icon-monitor"></use></svg>
+                  </span>
+                  <strong class="pta-word">PTA</strong>
+                  <span class="pta-divider" aria-hidden="true"></span>
+                  <span class="pta-tagline">程序设计类实验辅助教学平台</span>
+                </div>
+                <div class="pta-account">
+                  <span class="pta-avatar" aria-hidden="true">
+                    <svg class="icon"><use href="#icon-user"></use></svg>
+                  </span>
+                  <span class="pta-account-copy">
+                    <strong>online-test-0003</strong>
+                    <span>oms0003</span>
+                  </span>
+                </div>
+              </header>
+
+              <div class="pta-main">
+                <svg class="pta-deco pta-deco-left" viewBox="0 0 280 300" aria-hidden="true" focusable="false">
+                  <rect x="0" y="130" width="150" height="190" rx="20" fill="#e9f2fd" stroke="#d2e3f8" stroke-width="1.5"/>
+                  <g transform="rotate(-7 150 130)">
+                    <rect x="62" y="28" width="180" height="188" rx="24" fill="#f3f9ff" stroke="#d7e7fa" stroke-width="1.5"/>
+                    <rect x="94" y="152" width="104" height="10" rx="5" fill="#dceafa"/>
+                    <rect x="94" y="176" width="72" height="10" rx="5" fill="#dceafa"/>
+                  </g>
+                  <g transform="rotate(22 206 210)">
+                    <rect x="198" y="120" width="18" height="138" rx="6" fill="#f3c4d3"/>
+                    <rect x="198" y="120" width="18" height="26" rx="6" fill="#e9a5bd"/>
+                    <path d="M198 258h18l-9 22Z" fill="#eee2d2"/>
+                    <path d="M203 268l4 8 4-8Z" fill="#5b5b5b"/>
+                  </g>
+                </svg>
+
+                <svg class="pta-deco pta-deco-right" viewBox="0 0 320 280" aria-hidden="true" focusable="false">
+                  <circle cx="214" cy="104" r="112" fill="#eaf4ff"/>
+                  <rect x="96" y="42" width="190" height="124" rx="14" fill="#f2f8ff" stroke="#d2e4f9" stroke-width="1.5"/>
+                  <rect x="110" y="56" width="162" height="96" rx="8" fill="#fbfdff"/>
+                  <g stroke="#cbdff6" stroke-width="5" stroke-linecap="round" fill="none">
+                    <path d="M190 166v22M158 192h64"/>
+                  </g>
+                  <rect x="118" y="214" width="160" height="20" rx="7" fill="#dbeafc"/>
+                  <rect x="104" y="240" width="184" height="22" rx="8" fill="#e6f1fd"/>
+                  <rect x="76" y="120" width="16" height="118" rx="6" fill="#f6d2de" transform="rotate(-18 84 179)"/>
+                </svg>
+
+                <div class="pta-heading">
+                  <h1>1 场考试</h1>
+                  <p>点击下方题目集卡片准备答题</p>
+                </div>
+
+                <!-- 题目集卡片属于内嵌的 PTA 页面内容，设计稿只做静态展示 -->
+                <article class="exam-set-card" aria-label="题目集：监考系统普通用户流程测试题目集，考试时间 2026-12-28 09:00 至 11:00">
+                  <div class="exam-set-cover" aria-hidden="true">
+                    <svg class="exam-set-monitor"><use href="#icon-monitor"></use></svg>
+                  </div>
+                  <div class="exam-set-body">
+                    <h2>监考系统普通用户流程测试题目集</h2>
+                    <div class="exam-set-divider" aria-hidden="true"></div>
+                    <p class="exam-set-time-label">考试时间</p>
+                    <p class="exam-set-time">2026-12-28 09:00 – 11:00</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <span class="web-progress" id="webProgress" aria-hidden="true" hidden></span>
+
+          <!-- 监考摄像头浮窗：只保留预览、座位号与姓名；不参与网页缩放，考生不可收起 -->
+          <aside class="proctor-card" id="proctorCard" aria-label="监考摄像头">
+            <div class="proctor-preview" role="img" aria-label="摄像头预览示意：测试账号，座位号 3">
+              <svg class="proctor-figure" viewBox="0 0 192 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="proctorBg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#243b47"/>
+                    <stop offset="1" stop-color="#0c171d"/>
+                  </linearGradient>
+                  <radialGradient id="proctorGlow" cx="50%" cy="34%" r="70%">
+                    <stop offset="0" stop-color="#8fe0d6" stop-opacity="0.32"/>
+                    <stop offset="1" stop-color="#8fe0d6" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="proctorShirt" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#5d8492"/>
+                    <stop offset="1" stop-color="#34505c"/>
+                  </linearGradient>
+                </defs>
+                <rect width="192" height="120" fill="url(#proctorBg)"/>
+                <rect width="192" height="120" fill="url(#proctorGlow)"/>
+                <g fill="#ffffff" opacity="0.05">
+                  <rect x="14" y="14" width="48" height="64" rx="6" transform="rotate(-4 38 46)"/>
+                  <rect x="132" y="20" width="40" height="52" rx="6" transform="rotate(5 152 46)"/>
+                </g>
+                <circle cx="96" cy="45" r="22" fill="#e8dcd2"/>
+                <path d="M73 45c0-15 9-25 23-25s23 10 23 25c-5-9-13-12-23-12s-18 3-23 12Z" fill="#27343c"/>
+                <path d="M42 120c2-27 23-43 54-43s52 16 54 43Z" fill="url(#proctorShirt)"/>
+                <circle cx="88" cy="45" r="1.7" fill="#4f5d64"/>
+                <circle cx="104" cy="45" r="1.7" fill="#4f5d64"/>
+                <path d="M90 54c3.5 2.5 8.5 2.5 12 0" fill="none" stroke="#8a6a5d" stroke-width="1.8" stroke-linecap="round"/>
+                <rect x="0" y="110" width="192" height="10" fill="#0a1317" opacity="0.45"/>
+              </svg>
+              <span class="proctor-seat" aria-hidden="true">3</span>
+              <span class="proctor-name" aria-hidden="true">测试账号</span>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 结束考试后的收尾状态 -->
+        <section class="ended-view" id="endedView" hidden aria-labelledby="endedTitle">
+          <div class="ended-panel">
+            <span class="ended-icon" aria-hidden="true">
+              <svg class="icon"><use href="#icon-check-circle"></use></svg>
+            </span>
+            <h1 id="endedTitle" tabindex="-1">考试已结束</h1>
+            <p>请保持客户端开启，按监考员指引离开考场。</p>
+            <a class="btn btn-primary ended-link" href="index.html">返回登录</a>
+          </div>
+        </section>
+      </div>
+
+      <footer class="statusbar">
+        <div class="server-status" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>已连接到服务器</span>
+        </div>
+        <div class="status-actions">
+          <a class="footer-link" id="helpLink" href="https://oms.pintia.cn/faq" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" aria-hidden="true"><use href="#icon-help"></use></svg>
+            <span>使用帮助</span>
+            <span class="sr-only">（在新窗口打开）</span>
+          </a>
+          <span class="status-divider" aria-hidden="true"></span>
+          <label class="language-control">
+            <svg class="icon" aria-hidden="true"><use href="#icon-globe"></use></svg>
+            <span class="sr-only">界面语言</span>
+            <select id="languageSelect" aria-label="界面语言">
+              <option value="zh-CN">中文</option>
+            </select>
+            <svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+          </label>
+          <div class="mini-qr exam-qr" id="examQr">
+            <button class="footer-qr-button exam-qr-button" id="clientQrButton" type="button" aria-label="客户端二维码" title="客户端二维码" aria-expanded="false" aria-haspopup="dialog" aria-controls="clientQrPopover">
+              <svg class="icon" aria-hidden="true"><use href="#icon-qr"></use></svg>
+            </button>
+            <div class="mini-qr-popover" id="clientQrPopover" role="dialog" aria-modal="false" aria-label="客户端二维码" hidden>
+              <button class="icon-button mini-qr-close" id="clientQrClose" type="button" aria-label="关闭客户端二维码">
+                <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+              </button>
+              <div class="mini-qr-frame">
+                <img src="assets/qr-login-a.svg" width="172" height="172" alt="客户端二维码">
+              </div>
+              <strong class="mini-qr-title">客户端二维码</strong>
+              <span class="mini-qr-caption">请监考员使用 OMS 监考小程序扫码</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- 结束考试确认；默认焦点在“继续考试”，Esc / 点击遮罩都可返回 -->
+  <dialog class="confirm-dialog" id="endDialog" aria-labelledby="endDialogTitle" aria-describedby="endDialogDesc">
+    <div class="confirm-head">
+      <span class="confirm-icon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-alert"></use></svg>
+      </span>
+      <h2 id="endDialogTitle">结束考试？</h2>
+      <p id="endDialogDesc">结束后将无法继续作答。请确认所有题目已经提交。</p>
+    </div>
+    <div class="confirm-actions">
+      <button class="btn confirm-secondary" id="endCancel" type="button" autofocus>继续考试</button>
+      <button class="btn confirm-danger" id="endConfirm" type="button">结束考试</button>
+    </div>
+  </dialog>
+
+  <script src="exam.js"></script>
+</body>
+</html>

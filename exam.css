@@ -1,0 +1,1140 @@
+/* ==========================================================================
+   OMS 考试客户端 · 登录后的考试界面
+   Loaded after styles.css. Reuses its design tokens, window shell and status
+   bar for the post-login view: browser chrome, a slim exam context bar, the
+   embedded PTA exam page, a collapsible proctoring camera card, the end-exam
+   confirmation, and the ended state.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Exam-specific tokens
+   -------------------------------------------------------------------------- */
+
+:root {
+  --exam-danger-fill: #c40c1f;
+  --exam-danger-fill-hover: #a90a1a;
+  --exam-danger-soft: rgba(196, 12, 31, 0.1);
+  --exam-danger-border: rgba(215, 0, 21, 0.28);
+  --pta-bg: #f5f9ff;
+}
+
+[data-theme="dark"] {
+  --exam-danger-soft: rgba(255, 105, 97, 0.16);
+  --exam-danger-border: rgba(255, 105, 97, 0.42);
+}
+
+/* --------------------------------------------------------------------------
+   2. Window body & browser chrome
+   -------------------------------------------------------------------------- */
+
+.exam-body {
+  flex-direction: column;
+}
+
+.browser-chrome {
+  flex: none;
+  min-width: 0;
+}
+
+/* Browser toolbar ---------------------------------------------------------- */
+
+.browser-toolbar {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  height: 44px;
+  padding: 0 12px;
+  background: var(--bg-main);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-group,
+.zoom-group {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  align-items: center;
+}
+
+.tool-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: var(--text-2);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  transition: background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+}
+
+.tool-button:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.tool-button:disabled {
+  cursor: default;
+  opacity: 0.34;
+}
+
+.tool-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tool-button .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.tool-button.is-reloading .icon {
+  animation: examSpin 0.7s linear infinite;
+}
+
+.address-bar {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--text-2);
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  box-shadow: var(--field-shadow);
+}
+
+.address-bar .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--text-3);
+}
+
+.address-value {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zoom-value {
+  display: inline-grid;
+  place-items: center;
+  min-width: 42px;
+  height: 28px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.end-exam-button {
+  flex: none;
+  height: 30px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--danger);
+  white-space: nowrap;
+  background: var(--bg-card);
+  border: 1px solid var(--exam-danger-border);
+  border-radius: 8px;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.end-exam-button:hover {
+  background: var(--exam-danger-soft);
+  border-color: var(--danger);
+}
+
+.end-exam-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Exam context inside the titlebar -----------------------------------------
+   The exam name, account and seat used to occupy a dedicated row below the
+   toolbar. They now live in the titlebar, so the browser chrome is a single
+   toolbar row and the exam page gets that vertical space back.
+   -------------------------------------------------------------------------- */
+
+.exam-window .titlebar {
+  gap: 10px;
+}
+
+.exam-window .app-identity {
+  flex: none;
+}
+
+.exam-context {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  height: 22px;
+  padding-left: 14px;
+  margin-left: 2px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-2);
+  border-left: 1px solid var(--border);
+}
+
+.exam-context-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+}
+
+.exam-context-title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 620;
+  line-height: 1.3;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.005em;
+}
+
+.exam-context-meta {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  margin-left: auto;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.exam-context-account {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-weight: 520;
+}
+
+.exam-context-account .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--text-3);
+}
+
+.exam-context-key {
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.exam-seat {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-seat strong {
+  font-size: 12.5px;
+  font-weight: 720;
+  line-height: 1;
+}
+
+/* --------------------------------------------------------------------------
+   3. Browser stage & embedded PTA exam page
+   The page is third-party content: it keeps its own light appearance in both
+   app themes, just like a real web page inside a browser.
+   -------------------------------------------------------------------------- */
+
+.browser-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--pta-bg);
+  isolation: isolate;
+}
+
+.web-viewport {
+  position: absolute;
+  inset: 0;
+  background: var(--pta-bg);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.web-viewport:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.web-page {
+  --pta-ink: #19212c;
+  --pta-muted: #5a6675;
+  --pta-blue: #1c66d8;
+  --pta-line: #e6eef9;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  color: var(--pta-ink);
+  background: var(--pta-bg);
+}
+
+/* PTA header --------------------------------------------------------------- */
+
+.pta-header {
+  display: flex;
+  flex: none;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 26px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--pta-line);
+}
+
+.pta-brand {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+}
+
+.pta-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #5aa6ff 0%, #3c7bf2 100%);
+  border-radius: 8px;
+  box-shadow: 0 6px 12px -8px rgba(42, 100, 200, 0.7);
+}
+
+.pta-mark .icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+.pta-word {
+  flex: none;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--pta-blue);
+  letter-spacing: 0.01em;
+}
+
+.pta-divider {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  background: #dbe6f5;
+}
+
+.pta-tagline {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 520;
+  line-height: 1.3;
+  color: var(--pta-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.pta-account {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.pta-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #ffffff;
+  background: linear-gradient(180deg, #63a4f7 0%, #3a7be7 100%);
+  border-radius: 50%;
+}
+
+.pta-avatar .icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+
+.pta-account-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.pta-account-copy strong {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #1b2430;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pta-account-copy span {
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--pta-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* PTA main ----------------------------------------------------------------- */
+
+.pta-main {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  padding: 36px 24px 32px;
+  overflow: hidden;
+  background:
+    radial-gradient(58% 52% at 80% 10%, rgba(224, 240, 255, 0.92), rgba(224, 240, 255, 0) 60%),
+    radial-gradient(52% 52% at 14% 72%, rgba(231, 243, 255, 0.9), rgba(231, 243, 255, 0) 65%),
+    var(--pta-bg);
+}
+
+.pta-deco {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.92;
+}
+
+.pta-deco-left {
+  bottom: -28px;
+  left: -20px;
+  width: 260px;
+  height: 280px;
+}
+
+.pta-deco-right {
+  right: -16px;
+  bottom: -20px;
+  width: 300px;
+  height: 270px;
+}
+
+.pta-heading {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.pta-heading h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 720;
+  line-height: 1.25;
+  color: #17212e;
+  letter-spacing: -0.015em;
+}
+
+.pta-heading p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--pta-muted);
+}
+
+/* Exam-set ticket card ----------------------------------------------------- */
+
+.exam-set-card {
+  position: relative;
+  z-index: 1;
+  width: 304px;
+  max-width: 100%;
+  margin-top: 22px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(44, 98, 168, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 22px 44px -30px rgba(35, 88, 158, 0.55), 0 2px 5px rgba(35, 88, 158, 0.06);
+}
+
+.exam-set-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 130px;
+  overflow: hidden;
+  color: #ffffff;
+  background:
+    radial-gradient(120% 120% at 18% 0%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 52%),
+    linear-gradient(152deg, #6dcbff 0%, #5aa4fb 42%, #4872ea 100%);
+}
+
+.exam-set-cover::before,
+.exam-set-cover::after {
+  position: absolute;
+  content: "";
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+}
+
+.exam-set-cover::before {
+  top: -78px;
+  right: -34px;
+  width: 176px;
+  height: 176px;
+}
+
+.exam-set-cover::after {
+  bottom: -86px;
+  left: -28px;
+  width: 152px;
+  height: 152px;
+}
+
+.exam-set-monitor {
+  position: relative;
+  z-index: 1;
+  width: 64px;
+  height: 64px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 6px 12px rgba(24, 62, 140, 0.18));
+}
+
+.exam-set-body {
+  position: relative;
+  padding: 18px 22px 19px;
+}
+
+.exam-set-body h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 650;
+  line-height: 1.45;
+  color: #1a2330;
+  letter-spacing: -0.01em;
+}
+
+.exam-set-divider {
+  position: relative;
+  height: 1px;
+  margin: 15px 0 13px;
+  background: repeating-linear-gradient(90deg, #d8e2ef 0 6px, transparent 6px 12px);
+}
+
+.exam-set-divider::before,
+.exam-set-divider::after {
+  position: absolute;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  content: "";
+  background: var(--pta-bg);
+  border: 1px solid rgba(44, 98, 168, 0.1);
+  border-radius: 50%;
+}
+
+.exam-set-divider::before {
+  left: -31px;
+}
+
+.exam-set-divider::after {
+  right: -31px;
+}
+
+.exam-set-time-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 520;
+  line-height: 1.4;
+  color: var(--pta-muted);
+  letter-spacing: 0.02em;
+}
+
+.exam-set-time {
+  margin: 4px 0 0;
+  font-size: 14.5px;
+  font-weight: 620;
+  line-height: 1.35;
+  color: #1a2330;
+  letter-spacing: 0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reload progress bar ------------------------------------------------------ */
+
+.web-progress {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 8;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, #4d8df4 28%, #4d8df4 72%, transparent 100%);
+  transform-origin: left center;
+}
+
+.web-progress.is-running {
+  animation: examLoad 0.65s var(--ease-out) both;
+}
+
+/* --------------------------------------------------------------------------
+   4. Proctoring camera overlay
+   On product request students cannot collapse it, and it only shows the feed,
+   the seat number and the candidate name — no status or device information.
+   -------------------------------------------------------------------------- */
+
+.proctor-card {
+  position: absolute;
+  top: 64px;
+  left: 16px;
+  z-index: 5;
+  width: 212px;
+  overflow: hidden;
+  background: #0f1a20;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 24px 48px -18px rgba(15, 23, 42, 0.32), 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.proctor-preview {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: #0f1a20;
+}
+
+.proctor-figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.proctor-seat {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  color: #17212e;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  font-variant-numeric: tabular-nums;
+}
+
+.proctor-name {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #ffffff;
+  background: rgba(6, 12, 16, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  backdrop-filter: blur(6px);
+}
+
+/* --------------------------------------------------------------------------
+   5. Exam state pill, ended view, confirmation dialog
+   -------------------------------------------------------------------------- */
+
+.exam-state {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--accent-text);
+  white-space: nowrap;
+  background: var(--accent-soft);
+  border-radius: 999px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.exam-state-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px rgba(24, 160, 152, 0.12);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.exam-state.is-ended {
+  color: var(--text-2);
+  background: var(--hover);
+}
+
+.exam-state.is-ended .exam-state-dot {
+  background: var(--text-3);
+  box-shadow: none;
+}
+
+.ended-view {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 36px 24px;
+  background:
+    radial-gradient(58% 52% at 50% 36%, var(--accent-soft), transparent 70%),
+    var(--bg-main);
+}
+
+.ended-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(380px, 100%);
+  text-align: center;
+}
+
+.ended-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border-radius: 50%;
+  box-shadow: 0 0 0 10px rgba(24, 160, 152, 0.05);
+}
+
+.ended-icon .icon {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.6;
+}
+
+.ended-panel h1 {
+  margin: 20px 0 0;
+  font-size: 27px;
+  font-weight: 690;
+  line-height: 1.25;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.ended-panel h1:focus {
+  outline: none;
+}
+
+.ended-panel p {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.ended-link {
+  height: 40px;
+  min-width: 136px;
+  padding: 0 18px;
+  margin-top: 24px;
+  font-size: 13.5px;
+  text-decoration: none;
+}
+
+/* End-exam confirmation ---------------------------------------------------- */
+
+.confirm-dialog {
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  margin: auto;
+  overflow: auto;
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--popover-shadow);
+}
+
+.confirm-dialog[open] {
+  animation: dialogIn 0.18s var(--ease-out) both;
+}
+
+.confirm-dialog::backdrop {
+  background: rgba(10, 18, 16, 0.44);
+  backdrop-filter: blur(2px);
+}
+
+.confirm-dialog:focus {
+  outline: none;
+}
+
+.confirm-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26px 26px 0;
+  text-align: center;
+}
+
+.confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--danger);
+  background: var(--exam-danger-soft);
+  border-radius: 50%;
+}
+
+.confirm-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.confirm-head h2 {
+  margin: 14px 0 0;
+  font-size: 18px;
+  font-weight: 660;
+  line-height: 1.35;
+  color: var(--text);
+  letter-spacing: -0.015em;
+}
+
+.confirm-head p {
+  margin: 8px 0 0;
+  max-width: 300px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 20px 22px 22px;
+}
+
+.confirm-actions .btn {
+  height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+
+.confirm-secondary {
+  color: var(--text);
+  background: var(--bg-main);
+  border: 1px solid var(--border-strong);
+}
+
+.confirm-secondary:hover {
+  background: var(--hover);
+}
+
+.confirm-danger {
+  color: #ffffff;
+  background: var(--exam-danger-fill);
+}
+
+.confirm-danger:hover {
+  background: var(--exam-danger-fill-hover);
+}
+
+/* --------------------------------------------------------------------------
+   6. Status-bar client QR entry (hover / focus)
+   The wrapper reuses the login page's .mini-qr button + popover styles; the
+   popover opens upward from the bottom-right corner of the window.
+   -------------------------------------------------------------------------- */
+
+.exam-qr .mini-qr-popover {
+  right: -2px;
+}
+
+.exam-qr-button {
+  padding: 0 8px;
+}
+
+/* --------------------------------------------------------------------------
+   7. Motion
+   -------------------------------------------------------------------------- */
+
+@keyframes examSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes examLoad {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Responsive & height adaptation
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .browser-stage {
+    min-height: 560px;
+  }
+
+  .ended-view {
+    min-height: 440px;
+  }
+
+  .browser-toolbar {
+    padding: 0 10px;
+  }
+
+  .pta-deco {
+    display: none;
+  }
+
+  .pta-header {
+    padding: 0 18px;
+  }
+
+  .pta-main {
+    padding: 30px 18px 32px;
+  }
+
+  .proctor-card {
+    top: 60px;
+    left: 14px;
+    width: 188px;
+  }
+
+  .exam-context-key {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .exam-context-account {
+    display: none;
+  }
+
+  .proctor-card {
+    top: 56px;
+    left: 12px;
+    width: 160px;
+  }
+}
+
+@media (max-width: 640px) {
+  .browser-toolbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    height: auto;
+    min-height: 44px;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .address-bar {
+    flex: 1 1 100%;
+    height: 32px;
+  }
+
+  .end-exam-button {
+    margin-left: auto;
+  }
+
+  .exam-window .titlebar {
+    gap: 0;
+  }
+
+  .exam-context {
+    display: none;
+  }
+
+  .browser-stage {
+    min-height: 490px;
+  }
+
+  .proctor-card {
+    top: 56px;
+    left: 10px;
+    width: 148px;
+    border-radius: 14px;
+  }
+
+  .proctor-seat {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+    border-radius: 7px;
+  }
+
+  .proctor-name {
+    font-size: 10.5px;
+  }
+
+  .pta-header {
+    gap: 10px;
+    height: 48px;
+    padding: 0 12px;
+  }
+
+  .pta-tagline,
+  .pta-divider {
+    display: none;
+  }
+
+  .pta-account-copy strong {
+    max-width: 118px;
+  }
+
+  .pta-account-copy span {
+    display: none;
+  }
+
+  .pta-main {
+    /* Keep the page heading below the always-visible camera overlay. */
+    padding: 112px 12px 28px;
+  }
+
+  .pta-heading h1 {
+    font-size: 26px;
+  }
+
+  .pta-heading p {
+    font-size: 12px;
+  }
+
+  .exam-set-card {
+    width: min(304px, 100%);
+    margin-top: 18px;
+  }
+
+  .exam-set-cover {
+    height: 112px;
+  }
+
+  .exam-set-monitor {
+    width: 54px;
+    height: 54px;
+  }
+
+  .exam-set-body {
+    padding: 16px 18px;
+  }
+
+  .exam-set-body h2 {
+    font-size: 15.5px;
+  }
+
+  .exam-set-time {
+    font-size: 13px;
+    letter-spacing: 0.01em;
+  }
+
+  .ended-view {
+    min-height: 420px;
+    padding: 28px 18px;
+  }
+
+  .ended-panel h1 {
+    font-size: 24px;
+  }
+}
+
+@media (max-height: 800px) and (min-width: 901px) {
+  .pta-main {
+    padding-top: 26px;
+    padding-bottom: 24px;
+  }
+
+  .exam-set-card {
+    margin-top: 18px;
+  }
+
+  .proctor-card {
+    top: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-button.is-reloading .icon {
+    animation: none;
+  }
+
+  .web-progress.is-running {
+    animation: none;
+    opacity: 0.7;
+    transform: scaleX(1);
+  }
+}

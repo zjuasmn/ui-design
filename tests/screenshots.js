@@ -40,11 +40,11 @@ function serve() {
 
 (async () => {
   const server = await serve();
-  const base = `http://127.0.0.1:${server.address().port}/index.html`;
+  const origin = `http://127.0.0.1:${server.address().port}`;
   const browser = await puppeteer.launch({
     executablePath: CHROME,
     headless: true,
-    args: ['--no-sandbox', '--force-color-profile=srgb'],
+    args: ['--no-sandbox', '--disable-gpu', '--force-color-profile=srgb'],
     defaultViewport: { width: 1600, height: 1080, deviceScaleFactor: 1 },
   });
   const page = await browser.newPage();
@@ -85,27 +85,29 @@ function serve() {
   }
 
   const shots = [
-    { name: '00-loading.png', query: 'boot=loading' },
-    { name: '01-scan-login.png', query: '' },
-    { name: '02-password-login.png', query: 'tab=password' },
-    { name: '03-one-click-bound.png', query: 'tab=oneclick' },
-    { name: '04-one-click-empty.png', query: 'tab=oneclick&seats=none' },
-    { name: '05-exam-query.png', query: 'tab=exam&apply=client' },
-    { name: '06-exam-code.png', query: 'tab=exam&apply=client', action: nextStep },
+    { name: '00-loading.png', page: 'index.html', query: 'boot=loading' },
+    { name: '01-scan-login.png', page: 'index.html', query: '' },
+    { name: '02-password-login.png', page: 'index.html', query: 'tab=password' },
+    { name: '03-one-click-bound.png', page: 'index.html', query: 'tab=oneclick' },
+    { name: '04-one-click-empty.png', page: 'index.html', query: 'tab=oneclick&seats=none' },
+    { name: '05-exam-query.png', page: 'index.html', query: 'tab=exam&apply=client' },
+    { name: '06-exam-code.png', page: 'index.html', query: 'tab=exam&apply=client', action: nextStep },
     {
       name: '07-wechat-qr.png',
+      page: 'index.html',
       query: '',
       action: async (p) => {
         await p.click('#miniQrButton');
         await delay(500);
       },
     },
-    { name: '08-dark.png', query: 'theme=dark' },
-    { name: '09-window-1024.png', query: '', viewport: { width: 1024, height: 768, deviceScaleFactor: 1 } },
-    { name: '10-one-click-scroll.png', query: 'tab=oneclick&seats=many' },
-    { name: '11-apply-mobile.png', query: 'tab=exam' },
+    { name: '08-dark.png', page: 'index.html', query: 'theme=dark' },
+    { name: '09-window-1024.png', page: 'index.html', query: '', viewport: { width: 1024, height: 768, deviceScaleFactor: 1 } },
+    { name: '10-one-click-scroll.png', page: 'index.html', query: 'tab=oneclick&seats=many' },
+    { name: '11-apply-mobile.png', page: 'index.html', query: 'tab=exam' },
     {
       name: '12-exam-notice.png',
+      page: 'index.html',
       query: 'tab=exam&apply=client',
       action: async (p) => {
         await nextStep(p);
@@ -113,16 +115,39 @@ function serve() {
         await delay(600);
       },
     },
+    { name: '13-exam-browser.png', page: 'exam.html', query: '' },
+    { name: '14-exam-dark.png', page: 'exam.html', query: 'theme=dark' },
+    {
+      name: '15-exam-client-qr.png',
+      page: 'exam.html',
+      query: '',
+      action: async (p) => {
+        await p.hover('#clientQrButton');
+        await delay(350);
+      },
+    },
+    {
+      name: '16-exam-end-confirm.png',
+      page: 'exam.html',
+      query: '',
+      action: async (p) => {
+        await p.click('#endExamButton');
+        await delay(500);
+      },
+    },
+    { name: '17-exam-ended.png', page: 'exam.html', query: 'state=ended' },
+    { name: '18-exam-1024.png', page: 'exam.html', query: '', viewport: { width: 1024, height: 768, deviceScaleFactor: 1 } },
   ];
 
   for (const shot of shots) {
     await page.setViewport(shot.viewport || { width: 1600, height: 1080, deviceScaleFactor: 1 });
-    await page.goto(base + '?' + withBoot(shot.query), { waitUntil: 'domcontentloaded' });
+    const query = shot.page === 'index.html' ? withBoot(shot.query) : shot.query;
+    await page.goto(`${origin}/${shot.page || 'index.html'}${query ? `?${query}` : ''}`, { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => document.fonts.ready);
     await delay(1100);
     if (shot.action) await shot.action(page);
     await delay(500);
-    await freezeRipple(page);
+    if (shot.page === 'index.html') await freezeRipple(page);
     await page.screenshot({ path: path.join(OUT, shot.name) });
     console.log('saved', shot.name);
   }

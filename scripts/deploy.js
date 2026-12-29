@@ -13,11 +13,12 @@
  *     index.html                    可点击的子目录列表页（自动生成）
  *     favicon.png                   站点图标（来自 assets/app-icon.png）
  *     oms-client-redesign/          登录原型：index.html + styles.css + app.js + assets/...
+ *     oms-dashboard/                监考考试概览：index.html + styles.css + app.js + assets/...
  *
  * 工作方式：
  *   1. 清空 dist/（避免残留上一次部署的旧文件）；
- *   2. 把登录原型复制到 dist/oms-client-redesign/：
- *      - 入口为 index.html、styles.css、app.js；
+ *   2. 把每个设计复制到 dist/<slug>/：
+ *      - 入口文件与 sourceDir（可选，项目根下的设计目录）一起决定源文件；
  *      - 从 HTML 的 src / href 与 CSS 的 url() / @import 中解析相对路径，
  *        把引用到的资源（图片、字体等）按原目录结构一并复制；
  *      - 字体许可证随字体一起分发；
@@ -53,6 +54,14 @@ const DESIGNS = [
     /** 页面本身，以及它直接引用的样式与脚本。 */
     entryFiles: ['index.html', 'styles.css', 'app.js'],
     /** 页面不直接引用、但需要随资源一起分发的文件（字体许可证）。 */
+    extraFiles: ['assets/fonts/Inter-LICENSE.txt'],
+  },
+  {
+    slug: 'oms-dashboard',
+    title: 'OMS 监考 · 考试概览',
+    /** 入口与资源位于独立设计目录，部署时保持目录内相对路径。 */
+    sourceDir: 'oms-dashboard',
+    entryFiles: ['index.html', 'styles.css', 'app.js'],
     extraFiles: ['assets/fonts/Inter-LICENSE.txt'],
   },
 ];
@@ -130,11 +139,20 @@ function resolveReference(fromFile, ref, warnings) {
 
 /** 复制某个设计的入口文件与全部被引用资源到 dist/<slug>/，返回 dist 内的相对路径列表。 */
 function copyDesign(design, warnings) {
+  const sourceDir = design.sourceDir ? design.sourceDir.replace(/\/+$/, '') : '';
+  const sourcePath = (file) => (sourceDir ? `${sourceDir}/${file}` : file);
+  const targetPath = (file) => {
+    if (!sourceDir) return file;
+    if (!file.startsWith(`${sourceDir}/`)) {
+      fail(`${design.slug} 引用了设计目录 ${sourceDir}/ 之外的文件：${file}`);
+    }
+    return file.slice(sourceDir.length + 1);
+  };
   const visited = new Set();
   const copied = [];
   const queue = [
-    ...design.entryFiles.map((file) => ({ file, from: null })),
-    ...design.extraFiles.map((file) => ({ file, from: null })),
+    ...design.entryFiles.map((file) => ({ file: sourcePath(file), from: null })),
+    ...design.extraFiles.map((file) => ({ file: sourcePath(file), from: null })),
   ];
 
   while (queue.length > 0) {
@@ -146,10 +164,10 @@ function copyDesign(design, warnings) {
       fail(from ? `${from} 引用的资源不存在：${file}` : `缺少源文件：${file}`);
     }
 
-    const target = path.join(DIST, design.slug, file);
+    const target = path.join(DIST, design.slug, targetPath(file));
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(path.join(ROOT, file), target);
-    copied.push(`${design.slug}/${file}`);
+    copied.push(`${design.slug}/${targetPath(file)}`);
 
     for (const ref of referencedFiles(file)) {
       const resolved = resolveReference(file, ref, warnings);
@@ -369,6 +387,9 @@ function deploy() {
   for (const design of DESIGNS) {
     if (!/^[a-z0-9][a-z0-9_-]*$/i.test(design.slug)) {
       fail(`子目录名不合法：${design.slug}`);
+    }
+    if (design.sourceDir && !/^[a-z0-9][a-z0-9_-]*$/i.test(design.sourceDir)) {
+      fail(`设计目录名不合法：${design.sourceDir}`);
     }
   }
 

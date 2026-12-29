@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>考试概览 · OMS 监考</title>
+  <meta name="description" content="OMS 监考考试概览：一屏查看考前准备步骤、考场与考生规模、客户端监考能力、进程监控与考生 / 监考入口。">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f6f4">
+  <link rel="icon" href="assets/app-icon.png" type="image/png">
+  <link rel="preload" href="assets/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Apply the appearance before first paint so there is no flash.
+    (function () {
+      var theme = 'light';
+      try {
+        var q = new URLSearchParams(location.search).get('theme');
+        if (q === 'light' || q === 'dark') theme = q;
+        else if (window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="icon-overview" viewBox="0 0 24 24">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="2"/>
+      <rect x="13.5" y="3.5" width="7" height="7" rx="2"/>
+      <rect x="3.5" y="13.5" width="7" height="7" rx="2"/>
+      <rect x="13.5" y="13.5" width="7" height="7" rx="2"/>
+    </symbol>
+    <symbol id="icon-prep" viewBox="0 0 24 24">
+      <rect x="4" y="3.5" width="16" height="17" rx="3"/>
+      <path d="m8 9 1.6 1.6L12.5 7.6"/>
+      <path d="M15.5 9h1"/>
+      <path d="M8 14h2M15 14h1M8 17.5h2M15 17.5h1"/>
+    </symbol>
+    <symbol id="icon-broadcast" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="2.2"/>
+      <path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"/>
+      <path d="M4.8 4.8a10.2 10.2 0 0 0 0 14.4M19.2 4.8a10.2 10.2 0 0 1 0 14.4"/>
+    </symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24">
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/>
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>
+    </symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="3"/>
+      <path d="M16 3v4M8 3v4M3.5 9.5h17"/>
+      <path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/>
+    </symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24">
+      <path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/>
+      <circle cx="12" cy="10" r="2.5"/>
+    </symbol>
+    <symbol id="icon-share" viewBox="0 0 24 24">
+      <circle cx="18" cy="5.5" r="2.5"/>
+      <circle cx="6" cy="12" r="2.5"/>
+      <circle cx="18" cy="18.5" r="2.5"/>
+      <path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/>
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+      <path d="M4.5 12h15M13 5.5l6.5 6.5-6.5 6.5"/>
+    </symbol>
+    <symbol id="icon-arrow-up-right" viewBox="0 0 24 24">
+      <path d="M7 17 17 7M8 7h9v9"/>
+    </symbol>
+    <symbol id="icon-monitor" viewBox="0 0 24 24">
+      <rect x="3.5" y="4.5" width="17" height="11.5" rx="2.5"/>
+      <path d="M8.5 20h7M12 16v4"/>
+    </symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24">
+      <path d="M3.5 8.5A2.5 2.5 0 0 1 6 6h2l1.3-1.5h5.4L16 6h2a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 18H6a2.5 2.5 0 0 1-2.5-2.5v-7Z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="icon-mic" viewBox="0 0 24 24">
+      <rect x="9" y="3" width="6" height="11" rx="3"/>
+      <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/>
+    </symbol>
+    <symbol id="icon-cpu" viewBox="0 0 24 24">
+      <rect x="7" y="7" width="10" height="10" rx="2"/>
+      <rect x="10" y="10" width="4" height="4" rx="1"/>
+      <path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>
+    </symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24">
+      <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v6A2.5 2.5 0 0 1 17 15h-5l-4.5 4v-4H7a2.5 2.5 0 0 1-2.5-2.5v-6Z"/>
+      <path d="M8.5 8.5h7M8.5 11.5h4"/>
+    </symbol>
+    <symbol id="icon-remote" viewBox="0 0 24 24">
+      <rect x="3.5" y="4.5" width="17" height="12" rx="2.5"/>
+      <path d="M8.5 20h7M12 16.5V20"/>
+      <circle cx="12" cy="10.5" r="2.2"/>
+    </symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="m10 8.5 5.5 3.5-5.5 3.5v-7Z"/>
+    </symbol>
+    <symbol id="icon-box" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="16" height="7" rx="2"/>
+      <rect x="4" y="13" width="16" height="7" rx="2"/>
+      <path d="M8 7.5h.01M8 16.5h.01M12 7.5h4M12 16.5h4"/>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/>
+      <path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>
+    </symbol>
+    <symbol id="icon-qr" viewBox="0 0 24 24">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/>
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/>
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/>
+      <path d="M7 7h.01M17 7h.01M7 17h.01"/>
+      <path d="M14 14h2.5v2.5H14zM18.5 14H20v2.5M14 18.5V20h2.5M18.5 18.5H20V20"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.2 4L19 6.8"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+      <path d="M20 14.3A8.5 8.5 0 0 1 9.7 4a8.5 8.5 0 1 0 10.3 10.3Z"/>
+    </symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.7"/>
+      <path d="M9.6 9.3a2.5 2.5 0 1 1 4 2c-.9.6-1.6 1.1-1.6 2.2"/>
+      <path d="M12 16.8h.01"/>
+    </symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24">
+      <path d="M14 4h6v6M20 4l-9 9"/>
+      <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>
+    </symbol>
+    <symbol id="icon-shield-check" viewBox="0 0 24 24">
+      <path d="M12 2.8 4.8 5.7v5.6c0 4.5 2.9 8 7.2 9.9 4.3-1.9 7.2-5.4 7.2-9.9V5.7L12 2.8Z"/>
+      <path d="m8.8 12 2.2 2.2 4.2-4.4"/>
+    </symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="3.5"/>
+      <path d="M5 20c.5-3.8 3.2-6 7-6s6.5 2.2 7 6"/>
+    </symbol>
+    <symbol id="icon-user-check" viewBox="0 0 24 24">
+      <circle cx="10" cy="8" r="3.5"/>
+      <path d="M4 20c.5-3.8 2.8-6 6-6 1.3 0 2.5.3 3.5.8"/>
+      <path d="m15.5 17.5 2 2 4-4.2"/>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.7"/>
+      <path d="M12 11v5.2M12 7.8h.01"/>
+    </symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+      <path d="M12 3.8 21 19H3L12 3.8Z"/>
+      <path d="M12 9.5v4M12 16.6h.01"/>
+    </symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="OMS 监考导航">
+      <a class="brand" href="#overview">
+        <img class="brand-mark" src="assets/app-icon.png" width="32" height="32" alt="">
+        <span class="brand-text">
+          <span class="brand-name">OMS 监考</span>
+          <span class="brand-kicker">监考工作台</span>
+        </span>
+        <span class="sr-only">回到考试概览</span>
+      </a>
+
+      <div class="side-context">
+        <span class="side-label">本场考试</span>
+        <p class="side-exam"><span class="nowrap">2026 年 OMS</span> <span class="nowrap">模拟考试（一）</span></p>
+        <p class="side-exam-state"><span class="live-dot" aria-hidden="true"></span>考试进行中</p>
+      </div>
+
+      <nav class="side-nav" aria-label="页面分区">
+        <p class="side-label side-nav-label">本页内容</p>
+        <a class="nav-link is-active" href="#overview" data-nav-link="overview" aria-current="location">
+          <svg class="icon" aria-hidden="true"><use href="#icon-overview"></use></svg>
+          <span>考试概览</span>
+        </a>
+        <a class="nav-link" href="#prep" data-nav-link="prep">
+          <svg class="icon" aria-hidden="true"><use href="#icon-prep"></use></svg>
+          <span>考前准备</span>
+        </a>
+        <a class="nav-link" href="#capabilities" data-nav-link="capabilities">
+          <svg class="icon" aria-hidden="true"><use href="#icon-broadcast"></use></svg>
+          <span>客户端监考</span>
+        </a>
+        <a class="nav-link" href="#entries" data-nav-link="entries">
+          <svg class="icon" aria-hidden="true"><use href="#icon-link"></use></svg>
+          <span>考试入口</span>
+        </a>
+      </nav>
+
+      <div class="side-foot">
+        <a class="side-help" href="https://oms.pintia.cn/faq" target="_blank" rel="noopener noreferrer">
+          <svg class="icon" aria-hidden="true"><use href="#icon-help"></use></svg>
+          <span>帮助中心</span>
+          <span class="sr-only">（在新窗口打开）</span>
+          <svg class="icon side-help-external" aria-hidden="true"><use href="#icon-external"></use></svg>
+        </a>
+        <button class="side-theme" type="button" data-theme-toggle aria-label="切换到深色外观" title="切换到深色外观">
+          <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+          <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
+          <span class="theme-label theme-label-light">深色外观</span>
+          <span class="theme-label theme-label-dark">浅色外观</span>
+        </button>
+        <div class="account">
+          <span class="avatar" aria-hidden="true">监</span>
+          <span class="account-text">
+            <strong>监考管理员</strong>
+            <span>计算机实验中心</span>
+          </span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-chrome">
+      <header class="mobile-header">
+        <a class="brand brand-compact" href="#overview">
+          <img class="brand-mark" src="assets/app-icon.png" width="28" height="28" alt="">
+          <span class="brand-name">OMS 监考</span>
+          <span class="sr-only">回到考试概览</span>
+        </a>
+        <div class="mobile-actions">
+          <button class="icon-button" type="button" data-theme-toggle aria-label="切换到深色外观" title="切换到深色外观">
+            <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+            <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#icon-sun"></use></svg>
+          </button>
+          <span class="avatar avatar-small" aria-hidden="true">监</span>
+        </div>
+      </header>
+      <nav class="mobile-nav" aria-label="页面分区（移动端）">
+        <a class="nav-link is-active" href="#overview" data-nav-link="overview" aria-current="location">考试概览</a>
+        <a class="nav-link" href="#prep" data-nav-link="prep">考前准备</a>
+        <a class="nav-link" href="#capabilities" data-nav-link="capabilities">客户端监考</a>
+        <a class="nav-link" href="#entries" data-nav-link="entries">考试入口</a>
+      </nav>
+    </div>
+
+    <main class="main" id="main" tabindex="-1">
+      <div class="page">
+        <div class="page-top">
+          <nav class="breadcrumb" aria-label="面包屑">
+            <span>考试</span>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span aria-current="page"><span class="nowrap">2026 年 OMS</span> <span class="nowrap">模拟考试（一）</span></span>
+          </nav>
+          <p class="updated-at">数据更新于 14:47:06</p>
+        </div>
+
+        <section class="hero" id="overview" data-nav-section="overview" aria-labelledby="exam-title">
+          <div class="hero-orbit" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="hero-content">
+            <div class="hero-top">
+              <div class="hero-status-row">
+                <span class="status-badge status-live"><span class="live-dot" aria-hidden="true"></span>考试进行中</span>
+                <span class="hero-status-note">客户端监考已开启</span>
+              </div>
+              <h1 id="exam-title"><span class="nowrap">2026 年 OMS</span> <span class="nowrap">模拟考试（一）</span></h1>
+              <ul class="hero-meta" role="list">
+                <li>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+                  <span>2026 年 12 月 29 日 14:00 – 16:00</span>
+                </li>
+                <li>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg>
+                  <span>计算机实验中心 · A101 / A102</span>
+                </li>
+              </ul>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn-quiet" href="#entries">
+                <svg class="icon" aria-hidden="true"><use href="#icon-share"></use></svg>
+                分享入口
+              </a>
+              <a class="btn btn-primary" href="https://oms.pintia.cn/proctor/7K2M9A" target="_blank" rel="noopener noreferrer">
+                进入监考
+                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg>
+                <span class="sr-only">（在新窗口打开）</span>
+              </a>
+            </div>
+          </div>
+
+          <dl class="hero-stats">
+            <div class="stat">
+              <dt>考场</dt>
+              <dd class="stat-value"><span>2</span><small>间</small></dd>
+              <dd class="stat-note">A101 · A102</dd>
+            </div>
+            <div class="stat">
+              <dt>考生</dt>
+              <dd class="stat-value"><span>86</span><small>位</small></dd>
+              <dd class="stat-note">已全部分配考位</dd>
+            </div>
+            <div class="stat">
+              <dt>在线客户端</dt>
+              <dd class="stat-value"><span>86</span><small>台</small></dd>
+              <dd class="stat-note"><span class="stat-live-dot" aria-hidden="true"></span>全部在线</dd>
+            </div>
+            <div class="stat">
+              <dt>监考能力</dt>
+              <dd class="stat-value"><span>4</span><small>项</small></dd>
+              <dd class="stat-note">全部已启动</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="section" id="prep" data-nav-section="prep" aria-labelledby="prep-title">
+          <div class="section-heading">
+            <div class="section-heading-main">
+              <h2 id="prep-title">考前准备</h2>
+              <p class="section-desc">题目集、考位、登录、考生信息与时间线，五个步骤均已完成。</p>
+            </div>
+            <span class="status-badge status-done">
+              <svg class="icon badge-icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+              5 / 5 已完成
+            </span>
+          </div>
+
+          <div class="prep-card">
+            <div class="prep-tabs" role="tablist" aria-label="考前准备步骤">
+              <button class="prep-tab" id="prep-tab-topics" type="button" role="tab" aria-selected="false" aria-controls="prep-panel-topics" tabindex="-1" data-step="topics">
+                <span class="prep-tab-head">
+                  <span class="prep-step-no">01</span>
+                  <span class="prep-check" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+                  <span class="sr-only">已完成</span>
+                </span>
+                <span class="prep-tab-title">管理题目集</span>
+                <span class="prep-tab-meta">3 个题目集 · 60 题</span>
+              </button>
+              <button class="prep-tab" id="prep-tab-rooms" type="button" role="tab" aria-selected="false" aria-controls="prep-panel-rooms" tabindex="-1" data-step="rooms">
+                <span class="prep-tab-head">
+                  <span class="prep-step-no">02</span>
+                  <span class="prep-check" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+                  <span class="sr-only">已完成</span>
+                </span>
+                <span class="prep-tab-title">安排考位</span>
+                <span class="prep-tab-meta">2 间考场 · 86 个考位</span>
+              </button>
+              <button class="prep-tab" id="prep-tab-login" type="button" role="tab" aria-selected="false" aria-controls="prep-panel-login" tabindex="-1" data-step="login">
+                <span class="prep-tab-head">
+                  <span class="prep-step-no">03</span>
+                  <span class="prep-check" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+                  <span class="sr-only">已完成</span>
+                </span>
+                <span class="prep-tab-title">设置登录</span>
+                <span class="prep-tab-meta">考号 + 密码 · 14:15 截止</span>
+              </button>
+              <button class="prep-tab" id="prep-tab-candidates" type="button" role="tab" aria-selected="false" aria-controls="prep-panel-candidates" tabindex="-1" data-step="candidates">
+                <span class="prep-tab-head">
+                  <span class="prep-step-no">04</span>
+                  <span class="prep-check" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+                  <span class="sr-only">已完成</span>
+                </span>
+                <span class="prep-tab-title">编辑考生信息</span>
+                <span class="prep-tab-meta">86 位考生 · 信息完整</span>
+              </button>
+              <button class="prep-tab" id="prep-tab-timeline" type="button" role="tab" aria-selected="true" aria-controls="prep-panel-timeline" tabindex="0" data-step="timeline">
+                <span class="prep-tab-head">
+                  <span class="prep-step-no">05</span>
+                  <span class="prep-check" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+                  <span class="sr-only">已完成</span>
+                </span>
+                <span class="prep-tab-title">时间线设置</span>
+                <span class="prep-tab-meta">4 个节点 · 已生效</span>
+              </button>
+            </div>
+
+            <div class="prep-panel" id="prep-panel-topics" role="tabpanel" aria-labelledby="prep-tab-topics" tabindex="0" hidden>
+              <div class="prep-panel-intro">
+                <p class="prep-panel-meta">
+                  <span class="status-badge status-done"><svg class="icon badge-icon" aria-hidden="true"><use href="#icon-check"></use></svg>已完成</span>
+                  <span>最近更新 12 月 26 日 16:40</span>
+                </p>
+                <h3>3 个题目集，共 60 题</h3>
+                <p class="prep-panel-desc">题目集已发布到考生端，开考后考生可查看。</p>
+              </div>
+              <ul class="prep-items prep-items-3">
+                <li class="prep-item paper-item">
+                  <span class="item-kicker">题目集 A</span>
+                  <strong>程序设计基础</strong>
+                  <span class="item-meta">30 题 · 已发布</span>
+                </li>
+                <li class="prep-item paper-item">
+                  <span class="item-kicker">题目集 B</span>
+                  <strong>数据结构与算法</strong>
+                  <span class="item-meta">18 题 · 已发布</span>
+                </li>
+                <li class="prep-item paper-item">
+                  <span class="item-kicker">题目集 C</span>
+                  <strong>综合应用</strong>
+                  <span class="item-meta">12 题 · 已发布</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="prep-panel" id="prep-panel-rooms" role="tabpanel" aria-labelledby="prep-tab-rooms" tabindex="0" hidden>
+              <div class="prep-panel-intro">
+                <p class="prep-panel-meta">
+                  <span class="status-badge status-done"><svg class="icon badge-icon" aria-hidden="true"><use href="#icon-check"></use></svg>已完成</span>
+                  <span>最近更新 12 月 27 日 10:20</span>
+                </p>
+                <h3>2 间考场，86 个考位</h3>
+                <p class="prep-panel-desc">86 位考生已全部分配考位，两间考场均已排满。</p>
+              </div>
+              <ul class="prep-items prep-items-2">
+                <li class="prep-item room-item">
+                  <div class="room-head">
+                    <strong>A101</strong>
+                    <span class="room-state"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>已排满</span>
+                  </div>
+                  <div class="room-bar" aria-hidden="true"><span style="width: 100%"></span></div>
+                  <span class="item-meta">45 个考位 · 座位 01–45</span>
+                </li>
+                <li class="prep-item room-item">
+                  <div class="room-head">
+                    <strong>A102</strong>
+                    <span class="room-state"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>已排满</span>
+                  </div>
+                  <div class="room-bar" aria-hidden="true"><span style="width: 100%"></span></div>
+                  <span class="item-meta">41 个考位 · 座位 01–41</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="prep-panel" id="prep-panel-login" role="tabpanel" aria-labelledby="prep-tab-login" tabindex="0" hidden>
+              <div class="prep-panel-intro">
+                <p class="prep-panel-meta">
+                  <span class="status-badge status-done"><svg class="icon badge-icon" aria-hidden="true"><use href="#icon-check"></use></svg>已完成</span>
+                  <span>最近更新 12 月 27 日 10:25</span>
+                </p>
+                <h3>考号密码登录，14:15 后关闭</h3>
+                <p class="prep-panel-desc">考生使用考号与密码登录考试；开考 15 分钟后停止登录。</p>
+              </div>
+              <ul class="prep-items prep-items-3">
+                <li class="prep-item fact-item">
+                  <span class="item-kicker">登录方式</span>
+                  <strong>考号 + 密码</strong>
+                </li>
+                <li class="prep-item fact-item">
+                  <span class="item-kicker">开放时间</span>
+                  <strong>13:40 – 14:15</strong>
+                </li>
+                <li class="prep-item fact-item">
+                  <span class="item-kicker">登录状态</span>
+                  <strong><span class="stat-live-dot" aria-hidden="true"></span>86 / 86 已登录</strong>
+                </li>
+              </ul>
+            </div>
+
+            <div class="prep-panel" id="prep-panel-candidates" role="tabpanel" aria-labelledby="prep-tab-candidates" tabindex="0" hidden>
+              <div class="prep-panel-intro">
+                <p class="prep-panel-meta">
+                  <span class="status-badge status-done"><svg class="icon badge-icon" aria-hidden="true"><use href="#icon-check"></use></svg>已完成</span>
+                  <span>最近更新 12 月 27 日 10:30</span>
+                </p>
+                <h3>86 位考生，信息完整</h3>
+                <p class="prep-panel-desc">姓名、考号与证件照均已填写并核对，没有缺失项。</p>
+              </div>
+              <ul class="prep-items prep-items-3">
+                <li class="prep-item fact-item">
+                  <span class="item-kicker">姓名</span>
+                  <strong><svg class="icon fact-check" aria-hidden="true"><use href="#icon-check"></use></svg>86 / 86</strong>
+                </li>
+                <li class="prep-item fact-item">
+                  <span class="item-kicker">考号</span>
+                  <strong><svg class="icon fact-check" aria-hidden="true"><use href="#icon-check"></use></svg>86 / 86</strong>
+                </li>
+                <li class="prep-item fact-item">
+                  <span class="item-kicker">证件照</span>
+                  <strong><svg class="icon fact-check" aria-hidden="true"><use href="#icon-check"></use></svg>86 / 86</strong>
+                </li>
+              </ul>
+            </div>
+
+            <div class="prep-panel" id="prep-panel-timeline" role="tabpanel" aria-labelledby="prep-tab-timeline" tabindex="0">
+              <div class="prep-panel-intro">
+                <p class="prep-panel-meta">
+                  <span class="status-badge status-done"><svg class="icon badge-icon" aria-hidden="true"><use href="#icon-check"></use></svg>已完成</span>
+                  <span>4 个时间节点已生效</span>
+                </p>
+                <h3>考生 13:40 入场，16:00 结束考试</h3>
+                <p class="prep-panel-desc">从入场到结束的四个时间节点均已生效，当前处于「考试进行中」。</p>
+              </div>
+              <ol class="timeline" aria-label="考试时间线">
+                <li class="timeline-node is-done">
+                  <span class="timeline-marker" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+                  <span class="timeline-time">13:40</span>
+                  <span class="timeline-label">考生入场</span>
+                  <span class="timeline-state">已完成</span>
+                </li>
+                <li class="timeline-node is-done">
+                  <span class="timeline-marker" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+                  <span class="timeline-time">14:00</span>
+                  <span class="timeline-label">开始考试</span>
+                  <span class="timeline-state">已完成</span>
+                </li>
+                <li class="timeline-node is-done">
+                  <span class="timeline-marker" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+                  <span class="timeline-time">14:15</span>
+                  <span class="timeline-label">禁止入场</span>
+                  <span class="timeline-state">已完成</span>
+                </li>
+                <li class="timeline-node is-upcoming">
+                  <span class="timeline-marker" aria-hidden="true"></span>
+                  <span class="timeline-time">16:00</span>
+                  <span class="timeline-label">考试结束</span>
+                  <span class="timeline-state">待开始</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="capabilities" data-nav-section="capabilities" aria-labelledby="capabilities-title">
+          <div class="section-heading">
+            <div class="section-heading-main">
+              <h2 id="capabilities-title">客户端监考</h2>
+              <p class="section-desc">本场考试的 4 项监考能力已在 86 台在线客户端启动，考试期间持续运行。</p>
+            </div>
+            <span class="status-badge status-live">
+              <span class="live-dot" aria-hidden="true"></span>
+              客户端全部在线
+            </span>
+          </div>
+
+          <div class="live-grid">
+            <article class="card capability-card" aria-labelledby="capability-card-title">
+              <header class="card-heading">
+                <div class="card-heading-text">
+                  <h3 id="capability-card-title">已启动的监考能力</h3>
+                  <p>音视频、屏幕画面与进程监测同时运行，覆盖全部在线客户端。</p>
+                </div>
+                <span class="status-badge status-live">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  4 / 4 已启动
+                </span>
+              </header>
+              <ul class="capability-grid">
+                <li class="capability">
+                  <span class="capability-icon" aria-hidden="true"><svg class="icon"><use href="#icon-camera"></use></svg></span>
+                  <div class="capability-text">
+                    <div class="capability-title-row">
+                      <h4>视频监考</h4>
+                      <span class="cap-state"><span class="mini-live-dot" aria-hidden="true"></span>已启动</span>
+                    </div>
+                    <p>采集考生摄像头画面，供监考端查看。</p>
+                  </div>
+                </li>
+                <li class="capability">
+                  <span class="capability-icon" aria-hidden="true"><svg class="icon"><use href="#icon-mic"></use></svg></span>
+                  <div class="capability-text">
+                    <div class="capability-title-row">
+                      <h4>音频监考</h4>
+                      <span class="cap-state"><span class="mini-live-dot" aria-hidden="true"></span>已启动</span>
+                    </div>
+                    <p>采集考生麦克风环境音，供监考端查看。</p>
+                  </div>
+                </li>
+                <li class="capability">
+                  <span class="capability-icon" aria-hidden="true"><svg class="icon"><use href="#icon-monitor"></use></svg></span>
+                  <div class="capability-text">
+                    <div class="capability-title-row">
+                      <h4>屏幕监考</h4>
+                      <span class="cap-state"><span class="mini-live-dot" aria-hidden="true"></span>已启动</span>
+                    </div>
+                    <p>采集考生桌面画面，供监考端查看。</p>
+                  </div>
+                </li>
+                <li class="capability">
+                  <span class="capability-icon" aria-hidden="true"><svg class="icon"><use href="#icon-cpu"></use></svg></span>
+                  <div class="capability-text">
+                    <div class="capability-title-row">
+                      <h4>进程监控</h4>
+                      <span class="cap-state"><span class="mini-live-dot" aria-hidden="true"></span>已启动</span>
+                    </div>
+                    <p>监测受限程序运行，并向监考端上报。</p>
+                  </div>
+                </li>
+              </ul>
+            </article>
+
+            <article class="card process-card" aria-labelledby="process-card-title">
+              <header class="card-heading">
+                <div class="card-heading-text">
+                  <h3 id="process-card-title">进程监控</h3>
+                  <p>以下受限程序运行时，客户端会记录并上报监考端。</p>
+                </div>
+                <span class="status-badge status-live">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  已启动
+                </span>
+              </header>
+              <ul class="process-groups">
+                <li class="process-group">
+                  <span class="process-group-name">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-chat"></use></svg>
+                    即时通讯
+                  </span>
+                  <p class="process-apps">微信 <span aria-hidden="true">·</span> QQ <span aria-hidden="true">·</span> 钉钉</p>
+                </li>
+                <li class="process-group">
+                  <span class="process-group-name">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-remote"></use></svg>
+                    远程控制
+                  </span>
+                  <p class="process-apps">AnyDesk <span aria-hidden="true">·</span> TeamViewer <span aria-hidden="true">·</span> ToDesk</p>
+                </li>
+                <li class="process-group">
+                  <span class="process-group-name">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-play"></use></svg>
+                    录屏直播
+                  </span>
+                  <p class="process-apps">OBS Studio <span aria-hidden="true">·</span> Bandicam</p>
+                </li>
+                <li class="process-group">
+                  <span class="process-group-name">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-box"></use></svg>
+                    虚拟机
+                  </span>
+                  <p class="process-apps">VMware <span aria-hidden="true">·</span> VirtualBox</p>
+                </li>
+              </ul>
+              <button class="btn btn-soft process-open" id="processOpen" type="button" aria-haspopup="dialog">
+                <span>查看全部 10 个进程</span>
+                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="entries" data-nav-section="entries" aria-labelledby="entries-title">
+          <div class="section-heading">
+            <div class="section-heading-main">
+              <h2 id="entries-title">考试入口</h2>
+              <p class="section-desc">分享给本场监考员与考生，扫码或打开链接即可进入对应入口。</p>
+            </div>
+            <p class="share-note">
+              <svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg>
+              入口含考试访问权限，请仅分享给本场人员。
+            </p>
+          </div>
+
+          <div class="entry-ticket">
+            <article class="entry entry-candidate" aria-labelledby="entry-candidate-title">
+              <div class="entry-body">
+                <div class="entry-eyebrow">
+                  <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#icon-user"></use></svg></span>
+                  <h3 id="entry-candidate-title">考生入口</h3>
+                  <span class="entry-audience">给考生</span>
+                </div>
+                <p class="entry-desc">考生扫码或打开链接，使用考号与密码登录考试。</p>
+                <dl class="entry-fields">
+                  <div class="entry-field">
+                    <dt>考试码</dt>
+                    <dd><code class="entry-code">7K2M9A</code></dd>
+                  </div>
+                  <div class="entry-field">
+                    <dt>链接</dt>
+                    <dd>
+                      <span class="entry-url" title="https://oms.pintia.cn/exam/7K2M9A">oms.pintia.cn/exam/7K2M9A</span>
+                    </dd>
+                  </div>
+                </dl>
+                <div class="entry-actions">
+                  <button class="btn btn-soft" type="button" data-copy="candidate">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+                    复制链接
+                  </button>
+                </div>
+              </div>
+              <button class="qr-tile" type="button" data-qr="candidate">
+                <img src="assets/qr-candidate.svg" width="120" height="120" alt="考生入口二维码">
+                <span class="qr-tile-caption">点击放大</span>
+              </button>
+            </article>
+
+            <div class="ticket-divider" aria-hidden="true"></div>
+
+            <article class="entry entry-proctor" aria-labelledby="entry-proctor-title">
+              <div class="entry-body">
+                <div class="entry-eyebrow">
+                  <span class="entry-icon" aria-hidden="true"><svg class="icon"><use href="#icon-user-check"></use></svg></span>
+                  <h3 id="entry-proctor-title">监考入口</h3>
+                  <span class="entry-audience">给监考员</span>
+                </div>
+                <p class="entry-desc">监考员扫码或打开链接，进入本场考试的监考工作台。</p>
+                <dl class="entry-fields">
+                  <div class="entry-field">
+                    <dt>链接</dt>
+                    <dd>
+                      <span class="entry-url" title="https://oms.pintia.cn/proctor/7K2M9A">oms.pintia.cn/proctor/7K2M9A</span>
+                    </dd>
+                  </div>
+                </dl>
+                <div class="entry-actions">
+                  <button class="btn btn-soft" type="button" data-copy="proctor">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+                    复制链接
+                  </button>
+                </div>
+              </div>
+              <button class="qr-tile" type="button" data-qr="proctor">
+                <img src="assets/qr-proctor.svg" width="120" height="120" alt="监考入口二维码">
+                <span class="qr-tile-caption">点击放大</span>
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <p>OMS 监考 · 考试概览</p>
+          <a href="https://oms.pintia.cn/faq" target="_blank" rel="noopener noreferrer">
+            帮助中心
+            <span class="sr-only">（在新窗口打开）</span>
+            <svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>
+          </a>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="modal modal-process" id="processDialog" aria-labelledby="processDialogTitle" aria-describedby="processDialogDesc">
+    <div class="modal-panel">
+      <button class="modal-close" type="button" data-dialog-close aria-label="关闭进程监控详情">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+      <header class="modal-head">
+        <p class="modal-eyebrow">客户端监考</p>
+        <h2 id="processDialogTitle">进程监控</h2>
+        <p class="modal-desc" id="processDialogDesc">考试期间，以下 10 个进程运行时会由客户端上报给监考端。</p>
+      </header>
+      <div class="dialog-summary">
+        <span class="status-badge status-live"><span class="live-dot" aria-hidden="true"></span>已启动</span>
+        <span>覆盖 86 台在线客户端</span>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <span>共 10 个进程</span>
+      </div>
+      <ul class="process-detail" aria-label="本场考试监控的 10 个进程">
+        <li><span class="proc-name"><strong>微信</strong><span>即时通讯</span></span><code>WeChat.exe</code></li>
+        <li><span class="proc-name"><strong>QQ</strong><span>即时通讯</span></span><code>QQ.exe</code></li>
+        <li><span class="proc-name"><strong>钉钉</strong><span>即时通讯</span></span><code>DingTalk.exe</code></li>
+        <li><span class="proc-name"><strong>AnyDesk</strong><span>远程控制</span></span><code>AnyDesk.exe</code></li>
+        <li><span class="proc-name"><strong>TeamViewer</strong><span>远程控制</span></span><code>TeamViewer.exe</code></li>
+        <li><span class="proc-name"><strong>ToDesk</strong><span>远程控制</span></span><code>ToDesk.exe</code></li>
+        <li><span class="proc-name"><strong>OBS Studio</strong><span>录屏直播</span></span><code>obs64.exe</code></li>
+        <li><span class="proc-name"><strong>班迪录屏</strong><span>录屏直播</span></span><code>Bandicam.exe</code></li>
+        <li><span class="proc-name"><strong>VMware Workstation</strong><span>虚拟机</span></span><code>vmware.exe</code></li>
+        <li><span class="proc-name"><strong>VirtualBox</strong><span>虚拟机</span></span><code>VirtualBoxVM.exe</code></li>
+      </ul>
+      <p class="dialog-note">
+        <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+        <span>进程监控仅在考试期间生效，考试结束后自动停止。</span>
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-soft" type="button" data-dialog-close>关闭</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal modal-qr" id="qrDialog" aria-labelledby="qrDialogTitle" aria-describedby="qrDialogDesc">
+    <div class="modal-panel qr-panel">
+      <button class="modal-close" type="button" data-dialog-close aria-label="关闭二维码">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+      <p class="modal-eyebrow" id="qrDialogAudience">考生入口</p>
+      <h2 id="qrDialogTitle">考生入口二维码</h2>
+      <p class="modal-desc" id="qrDialogDesc">考生扫描二维码，或打开链接进入考试。请使用考号与密码登录。</p>
+      <div class="qr-large">
+        <img id="qrDialogImage" src="assets/qr-candidate.svg" width="232" height="232" alt="考生入口二维码">
+      </div>
+      <p class="qr-url" id="qrDialogUrl">https://oms.pintia.cn/exam/7K2M9A</p>
+      <div class="modal-actions modal-actions-center">
+        <button class="btn btn-primary" id="qrDialogCopy" type="button" data-copy="candidate">
+          <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+          <span id="qrDialogCopyLabel">复制链接</span>
+        </button>
+      </div>
+      <p class="qr-feedback" id="qrDialogFeedback" role="status" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" data-kind="success" role="status" aria-live="polite" aria-atomic="true">
+    <svg class="icon toast-icon toast-icon-success" aria-hidden="true"><use href="#icon-check"></use></svg>
+    <svg class="icon toast-icon toast-icon-error" aria-hidden="true"><use href="#icon-alert"></use></svg>
+    <span id="toastText"></span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
