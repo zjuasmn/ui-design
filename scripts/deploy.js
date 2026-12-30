@@ -12,7 +12,8 @@
  *   dist/
  *     index.html                    可点击的子目录列表页（自动生成）
  *     favicon.png                   站点图标（来自 assets/app-icon.png）
- *     oms-client-redesign/          登录原型：index.html + styles.css + app.js + assets/...
+ *     oms-client-redesign/          客户端界面设计稿站：index.html（总览）、login.html、exam.html 等
+ *                                   7 个页面 + 样式、脚本、assets/ 与字体文件
  *     oms-dashboard/                监考考试概览：index.html + styles.css + app.js + assets/...
  *     oms-exam-redesign/            单场考试工作台：Vite 构建产物（index.html + assets/...）
  *
@@ -54,11 +55,24 @@ const SITE_ICON = 'assets/app-icon.png';
 const DESIGNS = [
   {
     slug: 'oms-client-redesign',
-    title: 'OMS 考试客户端 · 登录界面重设计',
-    /** 页面本身，以及它直接引用的样式与脚本。 */
-    entryFiles: ['index.html', 'styles.css', 'app.js'],
-    /** 页面不直接引用、但需要随资源一起分发的文件（字体许可证）。 */
-    extraFiles: ['assets/fonts/Inter-LICENSE.txt'],
+    title: 'OMS 考试客户端 · 界面设计',
+    /** 设计稿站位于独立目录：总览页与全部页面入口，样式、脚本与图片由引用关系自动收集。 */
+    sourceDir: 'oms-client-redesign',
+    entryFiles: [
+      'index.html',
+      'login.html',
+      'exam.html',
+      'photo-capture.html',
+      'end-confirm.html',
+      'message-dialogs.html',
+      'webview-popup.html',
+    ],
+    /** 页面与样式未直接引用、但需要随设计稿一起分发的文件：说明、字体原文件与许可证。 */
+    extraFiles: [
+      'README.md',
+      'assets/fonts/inter-latin-variable.woff2',
+      'assets/fonts/Inter-LICENSE.txt',
+    ],
   },
   {
     slug: 'oms-dashboard',

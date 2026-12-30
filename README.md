@@ -478,6 +478,10 @@ assets/
   fonts/                    Inter 字体与许可证
 screenshots/                最终界面图与状态图（19 张：登录 13 + 考试 6）
 reference/                  原始三张截图（仅供对照）
+oms-client-redesign/        客户端界面设计稿站（总览 + 登录 / 考试 / 头像拍摄 / 结束确认 / 消息弹窗 / WebView 弹窗）
+  index.html / login.html / exam.html / photo-capture.html / end-confirm.html /
+  message-dialogs.html / webview-popup.html / styles.css / exam.css / app.js / exam.js /
+  client.css / client.js / assets/ / README.md
 oms-dashboard/              监考端“考试概览”设计文件夹（独立说明、样式、脚本、资源与 10 张截图）
   index.html / styles.css / app.js / README.md / assets/ / screenshots/
 oms-exam-redesign/          单场考试工作台交互重构原型（独立 Vite + React 工程、说明与 PRD）
@@ -485,7 +489,7 @@ oms-exam-redesign/          单场考试工作台交互重构原型（独立 Vit
   tsconfig.json / src/（lib/、components/、pages/、styles.css、App.tsx、main.tsx）
 tests/                      自动化检查代码（verify.js / verify-exam.js / verify-dashboard.js /
                             screenshots.js / screenshots-dashboard.js / browser.js / README.md）
-scripts/deploy.js           部署脚本：生成 dist/ 目录列表页，并把登录原型、监考概览与单场考试工作台
+scripts/deploy.js           部署脚本：生成 dist/ 目录列表页，并把客户端设计稿、监考概览与单场考试工作台
                             构建产物分别复制到 dist/oms-client-redesign/、dist/oms-dashboard/ 与
                             dist/oms-exam-redesign/
 .github/workflows/
@@ -504,6 +508,7 @@ dist/                       部署产物（npm run deploy 生成，已在 .gitig
 - 指定状态：`?tab=qr`、`?tab=password`、`?tab=oneclick`、`?tab=exam`（申请登录）；申请方式 `&apply=mobile|client`；客户端申请第 2 步通过点击“下一步”进入；一键登录多座位 `?tab=oneclick&seats=many`、空态 `?tab=oneclick&seats=none`；深色加 `&theme=dark`。直接查看登录状态时请加 `&boot=ready`，例如 `index.html?tab=exam&apply=client&theme=dark&boot=ready`。
 - 考试界面状态：直接打开 `exam.html` 进入“考试中”；`?theme=dark` 深色外观，`?state=ended` 直接预览结束态；摄像头浮窗始终显示，不能用 URL 或界面收起。将鼠标悬停在右下角二维码按钮上即可查看客户端二维码。登录原型不自动跳转考试界面，真实登录成功后的窗口切换由 Qt 端负责。
 - 监考端考试概览：直接打开 `oms-dashboard/index.html`；`?theme=dark` 深色外观，`?step=topics|rooms|login|candidates|timeline` 打开指定考前步骤，`?dialog=process|qr-candidate|qr-proctor` 打开对应详情弹窗。完整说明见 [oms-dashboard/README.md](oms-dashboard/README.md)。
+- 客户端界面设计稿站：直接打开 `oms-client-redesign/index.html`（总览导航与各页面实时预览）；登录、考试、头像拍摄、结束确认、消息弹窗与 WebView 弹窗的页面入口、状态参数与实现映射见 [oms-client-redesign/README.md](oms-client-redesign/README.md)，例如 `oms-client-redesign/login.html?boot=ready&tab=password`。
 - 单场考试工作台交互重构：需先执行 `npm install` 安装 workspace 依赖，再在仓库根目录运行 `npm run dev:redesign` 本地查看（`http://127.0.0.1:4173`）；`npm run build:redesign` / `npm run preview:redesign` 用于构建与预览生产产物。也可直接访问 [在线预览](https://zjuasmn.github.io/ui-design/oms-exam-redesign/)。页面使用 hash 路由，角色 / 阶段 / 场景 / 主题参数与原型控制台说明见 [oms-exam-redesign/README.md](oms-exam-redesign/README.md)。
 - 如果浏览器阻止本地历史 URL 更新（登录状态与考试界面的 `state` 参数），页面功能不受影响。
 
@@ -518,11 +523,11 @@ npm run deploy
 `npm run deploy` 会先构建 `oms-exam-redesign/` 的 Vite 产物（`npm run build:redesign`），再由 `scripts/deploy.js` 清空 `dist/` 并生成：
 
 - 生成 `dist/index.html`：可点击的子目录列表页，列出 `dist/` 下包含 `index.html` 的设计子目录；
-- 把登录原型复制到 `dist/oms-client-redesign/`：`index.html`、`styles.css`、`app.js`，以及 HTML 的 `src` / `href` 与 CSS 的 `url()` / `@import` 引用到的资源（`assets/` 下的图片、字体及字体许可证），保留原目录结构。
+- 把客户端界面设计稿站复制到 `dist/oms-client-redesign/`：源文件位于独立的 `oms-client-redesign/` 目录，包含总览页 `index.html` 与 `login.html`、`exam.html`、`photo-capture.html`、`end-confirm.html`、`message-dialogs.html`、`webview-popup.html` 等页面，以及 HTML 的 `src` / `href` 与 CSS 的 `url()` / `@import` 引用到的样式、脚本、图片、字体及字体许可证；`README.md` 与字体原文件随设计稿一同分发，部署后保持目录内相对路径与资源引用。
 - 把监考概览复制到 `dist/oms-dashboard/`：源文件位于独立的 `oms-dashboard/` 目录，部署后在 `dist/oms-dashboard/` 内保持其目录内相对路径与资源引用。
 - 把单场考试工作台构建产物复制到 `dist/oms-exam-redesign/`：构建输出位于 `oms-exam-redesign/dist/`，复制时保持 `index.html` 与 `assets/` 等资源的相对路径。
 
-以后页面新增的资源只要被引用就会自动带上；引用了不存在的本地文件、或引用了设计目录之外的文件时脚本直接报错退出。`exam.html` 不包含在部署范围内。新增静态设计时，在 `scripts/deploy.js` 的 `DESIGNS` 中登记 `slug`、入口文件和可选的 `sourceDir`；需要构建的设计（例如 `oms-exam-redesign/`）由部署流程先构建再复制构建产物（`buildScript` + `outputDir`）。
+以后页面新增的资源只要被引用就会自动带上；引用了不存在的本地文件、或引用了设计目录之外的文件时脚本直接报错退出。根目录的旧登录 / 考试原型（`index.html`、`exam.html` 等）不单独部署，客户端设计稿以 `oms-client-redesign/` 目录中的版本为准。新增静态设计时，在 `scripts/deploy.js` 的 `DESIGNS` 中登记 `slug`、入口文件和可选的 `sourceDir`；需要构建的设计（例如 `oms-exam-redesign/`）由部署流程先构建再复制构建产物（`buildScript` + `outputDir`）。
 
 `dist/` 是生成物，已在 `.gitignore` 中忽略。部署后可用任意静态服务器预览，例如 `npx serve dist`：根路径显示子目录列表，点击 `oms-client-redesign/`、`oms-dashboard/` 或 `oms-exam-redesign/` 分别查看对应设计。
 
@@ -536,7 +541,7 @@ npm run deploy
 在线地址：
 
 - 子目录列表：<https://zjuasmn.github.io/ui-design/>
-- 登录原型：<https://zjuasmn.github.io/ui-design/oms-client-redesign/>（状态参数接在 `index.html` 后，例如 `oms-client-redesign/index.html?tab=password&boot=ready`）
+- 客户端界面设计稿站：<https://zjuasmn.github.io/ui-design/oms-client-redesign/>（首页为设计稿总览；页面入口与状态参数见 [oms-client-redesign/README.md](oms-client-redesign/README.md)，例如 `oms-client-redesign/login.html?boot=ready&tab=password`）
 - 监考端考试概览：<https://zjuasmn.github.io/ui-design/oms-dashboard/>（状态参数接在 `index.html` 后，例如 `oms-dashboard/index.html?theme=dark&step=topics`）
 - 单场考试工作台交互重构：<https://zjuasmn.github.io/ui-design/oms-exam-redesign/>（路由与状态参数使用 hash，例如 `oms-exam-redesign/#/invigilation?role=admin&stage=live&sc=alert&theme=light`）
 
