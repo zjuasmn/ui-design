@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OMS 考试客户端 · 界面设计</title>
+  <meta name="description" content="OMS 考试客户端界面设计稿总览：登录、考试、头像拍摄、结束考试确认、通用消息弹窗与 WebView 弹窗，以及非管理员提醒、无黑边二维码浮层、白色直填弹窗等最终形态。">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#eef3f1">
+  <link rel="icon" href="assets/app-icon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="client.css">
+</head>
+<body class="doc-shell doc-page">
+  <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+      <path d="M12 3.8 21 19.2H3Z"/>
+      <path d="M12 9.6v4.5"/>
+      <path d="M12 16.9h.01"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#docMain">跳到主要内容</a>
+
+  <header class="doc-header" aria-label="设计稿导航">
+    <a class="doc-brand" href="index.html" aria-label="OMS 考试客户端界面设计 · 返回总览">
+      <img src="assets/app-icon.png" width="24" height="24" alt="">
+      <span class="doc-brand-text">
+        <span class="doc-brand-name">OMS 考试客户端</span>
+        <span class="doc-brand-sub">界面设计</span>
+      </span>
+    </a>
+    <nav class="doc-nav" aria-label="设计稿页面">
+      <a href="index.html" aria-current="page">总览</a>
+      <a href="login.html">登录</a>
+      <a href="exam.html">考试</a>
+      <a href="photo-capture.html">头像拍摄</a>
+      <a href="end-confirm.html">结束确认</a>
+      <a href="message-dialogs.html">消息弹窗</a>
+      <a href="webview-popup.html">WebView 弹窗</a>
+    </nav>
+  </header>
+
+  <main class="doc-main hub-main" id="docMain">
+    <section class="hub-hero" aria-labelledby="hubTitle">
+      <div class="hub-hero-copy">
+        <p class="doc-eyebrow">UI Design Archive · OMS 考试客户端</p>
+        <h1 class="hub-title" id="hubTitle">OMS 考试客户端<span>界面设计</span></h1>
+        <p class="hub-lead">把最近涉及到的界面统一收进这份可以直接打开的设计稿：登录、考试、头像拍摄、结束考试确认、通用消息弹窗与 WebView 弹窗。沿用 Inter 字体、青绿强调色与圆角卡片的既有设计语言，并已同步最新最终形态。</p>
+        <div class="hub-actions">
+          <a class="hub-button" href="login.html">
+            从登录界面开始
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+          </a>
+          <a class="hub-button hub-button--ghost" href="exam.html">直接查看考试界面</a>
+        </div>
+        <ul class="hub-meta">
+          <li>6 个设计页面</li>
+          <li>41 个状态入口</li>
+          <li>纯静态 · 可离线打开 · 无外部依赖</li>
+        </ul>
+      </div>
+
+      <div class="hub-hero-preview">
+        <div class="page-preview">
+          <iframe src="exam.html?embed=1&amp;admin=0" title="考试界面预览（含非管理员提醒条）" tabindex="-1" aria-hidden="true" inert></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section class="hub-section" aria-labelledby="finalTitle">
+      <div class="hub-section-head">
+        <div>
+          <p class="hub-section-kicker">Final form</p>
+          <h2 id="finalTitle">三处最终形态</h2>
+          <p>最近一次界面修正后的最终形态，已同步到对应页面。</p>
+        </div>
+      </div>
+
+      <div class="final-forms">
+        <article class="final-card">
+          <div class="flat-demo" aria-hidden="true">
+            <div class="flat-mini-window">
+              <div class="flat-mini-head">
+                <span class="flat-mini-badge"></span>
+                <div class="flat-mini-lines"><span></span><span></span></div>
+              </div>
+              <div class="flat-mini-actions">
+                <span class="flat-mini-plain"></span>
+                <span class="flat-mini-danger"></span>
+              </div>
+            </div>
+          </div>
+          <h3>模态弹窗 · 白色内容直接填满窗口</h3>
+          <p>MessageDialog 与 CloseConfirmDialog 去掉灰色背景与「圆角白卡 + 阴影」外壳，只保留原生标题栏与白色内容区；内容左右内边距 24px，危险按钮 <code>#C40C1F</code>。</p>
+          <div class="final-links">
+            <a class="final-link" href="end-confirm.html">结束考试确认</a>
+            <a class="final-link" href="message-dialogs.html">消息弹窗</a>
+          </div>
+        </article>
+
+        <article class="final-card">
+          <div class="qr-demo" aria-hidden="true">
+            <div class="qr-mini-card">
+              <img src="assets/qr-login-a.svg" width="78" height="78" alt="">
+              <div class="qr-mini-copy">
+                <strong>客户端二维码</strong>
+                <span>请监考员使用 OMS 监考小程序扫码</span>
+              </div>
+            </div>
+          </div>
+          <h3>二维码浮层 · 干净白色圆角卡片</h3>
+          <p>客户端二维码浮层改为不透明白色窗口 + 圆角遮罩：QR 172、标题、说明与关闭按钮直接显示，没有透明阴影留白造成的黑边。</p>
+          <div class="final-links">
+            <a class="final-link" href="exam.html?qr=1">打开二维码浮层</a>
+            <a class="final-link" href="exam.html">考试界面</a>
+          </div>
+        </article>
+
+        <article class="final-card">
+          <div class="amber-demo" aria-hidden="true">
+            <svg class="icon"><use href="#icon-alert"></use></svg>
+            <span>当前未以管理员身份运行，监考与网络限制功能可能无法生效，请以管理员身份重新启动客户端。</span>
+          </div>
+          <h3>非管理员提醒 · 窗口顶部琥珀色提示条</h3>
+          <p>非管理员启动时，在登录与考试窗口内容顶部显示全宽提醒条：高 38px、底色 <code>#FFF4E5</code>、底边 <code>rgba(255,149,0,.31)</code>、图标 <code>#B25000</code>、文字 <code>#7A4300</code>，13px / 600。</p>
+          <div class="final-links">
+            <a class="final-link" href="login.html?boot=ready&amp;admin=0">登录窗口（非管理员）</a>
+            <a class="final-link" href="exam.html?admin=0">考试窗口（非管理员）</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="hub-section" aria-labelledby="pagesTitle">
+      <div class="hub-section-head">
+        <div>
+          <p class="hub-section-kicker">Pages</p>
+          <h2 id="pagesTitle">全部页面与状态</h2>
+          <p>每个页面都是自包含的静态设计稿：卡片预览使用同一份页面文件，点击卡片或「打开设计」即可查看完整状态切换。</p>
+        </div>
+      </div>
+
+      <div class="page-grid">
+        <article class="page-card">
+          <div class="page-preview">
+            <iframe src="login.html?embed=1&amp;boot=ready" title="登录界面预览" tabindex="-1" aria-hidden="true" inert></iframe>
+          </div>
+          <div class="page-card-body">
+            <span class="page-card-meta">01 · 登录</span>
+            <h3>登录界面</h3>
+            <p>左侧常驻客户端二维码，右侧在扫码登录、考号密码登录、一键登录与申请登录之间切换；包含启动加载、未绑定空态与深色外观。</p>
+            <div class="page-tags">
+              <span class="page-tag">扫码登录</span>
+              <span class="page-tag">一键登录</span>
+              <span class="page-tag">申请登录</span>
+              <span class="page-tag">启动加载</span>
+              <span class="page-tag">非管理员提醒</span>
+            </div>
+            <a class="page-link" href="login.html">打开登录设计 <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+          </div>
+        </article>
+
+        <article class="page-card">
+          <div class="page-preview">
+            <iframe src="exam.html?embed=1" title="考试界面预览" tabindex="-1" aria-hidden="true" inert></iframe>
+          </div>
+          <div class="page-card-body">
+            <span class="page-card-meta">02 · 考试</span>
+            <h3>考试界面</h3>
+            <p>浏览器工具栏、内嵌 PTA 考试页与左上角可拖动考生头像卡片；底栏包含连接状态、日志、输入法、语言与客户端二维码。结束考试需输入指定文字后才能确认。</p>
+            <div class="page-tags">
+              <span class="page-tag">浏览器工具栏</span>
+              <span class="page-tag">可拖动头像</span>
+              <span class="page-tag">二维码浮层</span>
+              <span class="page-tag">右键菜单</span>
+              <span class="page-tag">非管理员提醒</span>
+            </div>
+            <a class="page-link" href="exam.html">打开考试设计 <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+          </div>
+        </article>
+
+        <article class="page-card">
+          <div class="page-preview">
+            <iframe src="photo-capture.html?embed=1&amp;state=captured" title="头像拍摄弹窗预览" tabindex="-1" aria-hidden="true" inert></iframe>
+          </div>
+          <div class="page-card-body">
+            <span class="page-card-meta">03 · 头像拍摄</span>
+            <h3>拍摄头像</h3>
+            <p>申请登录流程中的头像采集：深色摄像头预览卡片、右侧 200 × 150 拍摄预览与状态行；支持取消、拍摄、正在保存、重新拍摄与使用这张照片。</p>
+            <div class="page-tags">
+              <span class="page-tag">待拍摄</span>
+              <span class="page-tag">已拍摄</span>
+              <span class="page-tag">保存中</span>
+              <span class="page-tag">无摄像头</span>
+              <span class="page-tag">拍摄失败</span>
+            </div>
+            <a class="page-link" href="photo-capture.html">打开头像拍摄设计 <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+          </div>
+        </article>
+
+        <article class="page-card">
+          <div class="page-preview">
+            <iframe src="end-confirm.html?embed=1&amp;state=match" title="结束考试确认弹窗预览" tabindex="-1" aria-hidden="true" inert></iframe>
+          </div>
+          <div class="page-card-body">
+            <span class="page-card-meta">04 · 结束确认</span>
+            <h3>结束考试确认</h3>
+            <p>白色内容直接填满窗口的 CloseConfirmDialog：待输入文字卡片、复制、输入框与危险确认按钮；输入完全匹配后才可确认交卷。</p>
+            <div class="page-tags">
+              <span class="page-tag">默认 · 待输入</span>
+              <span class="page-tag">输入不匹配</span>
+              <span class="page-tag">匹配可确认</span>
+              <span class="page-tag">已复制</span>
+              <span class="page-tag">交卷后提示</span>
+            </div>
+            <a class="page-link" href="end-confirm.html">打开结束确认设计 <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+          </div>
+        </article>
+
+        <article class="page-card">
+          <div class="page-preview">
+            <iframe src="message-dialogs.html?embed=1&amp;kind=warning&amp;variant=single&amp;text=short" title="通用消息弹窗预览" tabindex="-1" aria-hidden="true" inert></iframe>
+          </div>
+          <div class="page-card-body">
+            <span class="page-card-meta">05 · 消息弹窗</span>
+            <h3>通用消息弹窗</h3>
+            <p>Info / Warning / Danger / Success 四种语义，单按钮与确认 + 取消两种布局；长文本考试须知在 280px 内滚动，危险确认默认焦点在取消。</p>
+            <div class="page-tags">
+              <span class="page-tag">Info</span>
+              <span class="page-tag">Warning</span>
+              <span class="page-tag">Danger</span>
+              <span class="page-tag">Success</span>
+              <span class="page-tag">长文本</span>
+              <span class="page-tag">危险确认</span>
+            </div>
+            <a class="page-link" href="message-dialogs.html">打开消息弹窗设计 <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+          </div>
+        </article>
+
+        <article class="page-card">
+          <div class="page-preview">
+            <iframe src="webview-popup.html?embed=1" title="WebView 弹窗预览" tabindex="-1" aria-hidden="true" inert></iframe>
+          </div>
+          <div class="page-card-body">
+            <span class="page-card-meta">06 · WebView 弹窗</span>
+            <h3>WebView 弹窗</h3>
+            <p>考试页通过 target=_blank 打开的辅助窗口：与考试窗口一致的浏览器工具栏、只读地址栏、2px 加载进度线、网页内容与右键菜单。</p>
+            <div class="page-tags">
+              <span class="page-tag">加载完成</span>
+              <span class="page-tag">加载中</span>
+              <span class="page-tag">右键菜单</span>
+            </div>
+            <a class="page-link" href="webview-popup.html">打开 WebView 弹窗设计 <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="hub-section" aria-labelledby="statesTitle">
+      <div class="hub-section-head">
+        <div>
+          <p class="hub-section-kicker">States</p>
+          <h2 id="statesTitle">状态直达</h2>
+          <p>每个状态都可以通过 URL 参数直接打开，方便评审、对比与截图。</p>
+        </div>
+      </div>
+
+      <div class="state-index">
+        <article class="state-group">
+          <h3><span class="state-group-dot" aria-hidden="true"></span>登录界面</h3>
+          <div class="state-links">
+            <a class="state-link" href="login.html?boot=ready">扫码登录</a>
+            <a class="state-link" href="login.html?boot=ready&amp;tab=password">考号密码登录</a>
+            <a class="state-link" href="login.html?boot=ready&amp;tab=oneclick">一键登录</a>
+            <a class="state-link" href="login.html?boot=ready&amp;tab=oneclick&amp;seats=none">一键登录（未绑定）</a>
+            <a class="state-link" href="login.html?boot=ready&amp;tab=exam&amp;apply=mobile">申请登录 · 手机申请</a>
+            <a class="state-link" href="login.html?boot=ready&amp;tab=exam&amp;apply=client">申请登录 · 客户端申请</a>
+            <a class="state-link" href="login.html?boot=loading">启动加载</a>
+            <a class="state-link" href="login.html?boot=ready&amp;admin=0">非管理员提醒</a>
+            <a class="state-link" href="login.html?boot=ready&amp;theme=dark">深色外观</a>
+          </div>
+        </article>
+
+        <article class="state-group">
+          <h3><span class="state-group-dot" aria-hidden="true"></span>考试界面</h3>
+          <div class="state-links">
+            <a class="state-link" href="exam.html">考试中</a>
+            <a class="state-link" href="exam.html?admin=0">非管理员提醒</a>
+            <a class="state-link" href="exam.html?qr=1">客户端二维码浮层</a>
+            <a class="state-link" href="exam.html?tip=1">考生信息提示</a>
+            <a class="state-link" href="exam.html?photo=ready">有头像</a>
+            <a class="state-link" href="exam.html?menu=1">网页右键菜单</a>
+            <a class="state-link" href="exam.html?menu=avatar">头像右键菜单</a>
+            <a class="state-link" href="exam.html?end=1">结束考试确认</a>
+            <a class="state-link" href="exam.html?state=ended">考试已结束</a>
+          </div>
+        </article>
+
+        <article class="state-group">
+          <h3><span class="state-group-dot" aria-hidden="true"></span>头像拍摄</h3>
+          <div class="state-links">
+            <a class="state-link" href="photo-capture.html?state=ready">待拍摄</a>
+            <a class="state-link" href="photo-capture.html?state=starting">启动中</a>
+            <a class="state-link" href="photo-capture.html?state=capturing">保存中</a>
+            <a class="state-link" href="photo-capture.html?state=captured">已拍摄</a>
+            <a class="state-link" href="photo-capture.html?state=failed">拍摄失败</a>
+            <a class="state-link" href="photo-capture.html?state=no-camera">无摄像头</a>
+            <a class="state-link" href="photo-capture.html?state=error">摄像头异常</a>
+            <a class="state-link" href="photo-capture.html?state=no-frame">无画面</a>
+          </div>
+        </article>
+
+        <article class="state-group">
+          <h3><span class="state-group-dot" aria-hidden="true"></span>结束考试确认</h3>
+          <div class="state-links">
+            <a class="state-link" href="end-confirm.html?state=default">默认 · 待输入</a>
+            <a class="state-link" href="end-confirm.html?state=mismatch">输入不匹配</a>
+            <a class="state-link" href="end-confirm.html?state=match">匹配可确认</a>
+            <a class="state-link" href="end-confirm.html?state=copied">已复制</a>
+            <a class="state-link" href="end-confirm.html?state=after">交卷后提示</a>
+          </div>
+        </article>
+
+        <article class="state-group">
+          <h3><span class="state-group-dot" aria-hidden="true"></span>通用消息弹窗</h3>
+          <div class="state-links">
+            <a class="state-link" href="message-dialogs.html?kind=info&amp;variant=single&amp;text=short">信息 · Info</a>
+            <a class="state-link" href="message-dialogs.html?kind=warning&amp;variant=single&amp;text=short">警告 · Warning</a>
+            <a class="state-link" href="message-dialogs.html?kind=danger&amp;variant=single&amp;text=short">危险 · Danger</a>
+            <a class="state-link" href="message-dialogs.html?kind=success&amp;variant=single&amp;text=short">成功 · Success</a>
+            <a class="state-link" href="message-dialogs.html?kind=info&amp;variant=confirm&amp;text=short">确认 + 取消</a>
+            <a class="state-link" href="message-dialogs.html?kind=danger&amp;variant=confirm&amp;text=short">危险确认（焦点在取消）</a>
+            <a class="state-link" href="message-dialogs.html?kind=info&amp;variant=single&amp;text=long">长文本 · 考试须知</a>
+          </div>
+        </article>
+
+        <article class="state-group">
+          <h3><span class="state-group-dot" aria-hidden="true"></span>WebView 弹窗</h3>
+          <div class="state-links">
+            <a class="state-link" href="webview-popup.html?state=ready">加载完成</a>
+            <a class="state-link" href="webview-popup.html?state=loading">加载中</a>
+            <a class="state-link" href="webview-popup.html?state=menu">右键菜单</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <span>OMS 考试客户端 · 界面设计稿 · 纯静态、可离线打开 · 界面内数据与画面均为设计示例</span>
+      <div class="doc-footer-links">
+        <a href="README.md">设计说明 README</a>
+        <a href="login.html">登录界面</a>
+        <a href="exam.html">考试界面</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="client.js"></script>
+</body>
+</html>

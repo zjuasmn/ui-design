@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>头像拍摄 · OMS 考试客户端界面设计</title>
+  <meta name="description" content="OMS 考试客户端界面设计：申请登录流程中的头像拍摄弹窗。深色摄像头预览、右侧拍摄预览卡片，以及无摄像头、启动中、拍摄中、已拍摄、拍摄失败等状态。">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="assets/app-icon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="client.css">
+</head>
+<body class="doc-shell doc-page">
+  <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="3.7"/>
+      <path d="M4.6 20.2c.8-3.6 3.8-5.9 7.4-5.9s6.6 2.3 7.4 5.9"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#docMain">跳到主要内容</a>
+
+  <header class="doc-header" aria-label="设计稿导航">
+    <a class="doc-brand" href="index.html" aria-label="OMS 考试客户端界面设计 · 返回总览">
+      <img src="assets/app-icon.png" width="24" height="24" alt="">
+      <span class="doc-brand-text">
+        <span class="doc-brand-name">OMS 考试客户端</span>
+        <span class="doc-brand-sub">界面设计</span>
+      </span>
+    </a>
+    <nav class="doc-nav" aria-label="设计稿页面">
+      <a href="index.html">总览</a>
+      <a href="login.html">登录</a>
+      <a href="exam.html">考试</a>
+      <a href="photo-capture.html" aria-current="page">头像拍摄</a>
+      <a href="end-confirm.html">结束确认</a>
+      <a href="message-dialogs.html">消息弹窗</a>
+      <a href="webview-popup.html">WebView 弹窗</a>
+    </nav>
+  </header>
+
+  <main class="doc-main" id="docMain">
+    <header class="doc-intro">
+      <div class="doc-intro-copy">
+        <p class="doc-eyebrow">申请登录 · 头像采集</p>
+        <h1>拍摄头像</h1>
+        <p>申请登录流程中的头像采集弹窗。左侧深色摄像头卡片给出实时画面或不可用占位，右侧「拍摄预览」卡片承载结果与状态；取消、拍摄、正在保存、重新拍摄与使用这张照片都在窗口内完成。</p>
+      </div>
+      <div class="doc-facts" aria-label="关键尺寸">
+        <span class="doc-fact"><strong>820 × 620</strong>窗口尺寸</span>
+        <span class="doc-fact"><strong>圆角 16</strong>深色摄像头卡片</span>
+        <span class="doc-fact"><strong>200 × 150</strong>拍摄预览</span>
+      </div>
+    </header>
+
+    <div class="state-bar" id="photoStateBar" role="tablist" aria-label="头像拍摄状态">
+      <span class="state-bar-label">状态</span>
+      <button class="state-tab" type="button" role="tab" aria-selected="false" aria-controls="photoShowcase" tabindex="-1" data-photo-state="starting">启动中</button>
+      <button class="state-tab" type="button" role="tab" aria-selected="true" aria-controls="photoShowcase" tabindex="0" data-photo-state="ready">待拍摄</button>
+      <button class="state-tab" type="button" role="tab" aria-selected="false" aria-controls="photoShowcase" tabindex="-1" data-photo-state="capturing">保存中</button>
+      <button class="state-tab" type="button" role="tab" aria-selected="false" aria-controls="photoShowcase" tabindex="-1" data-photo-state="captured">已拍摄</button>
+      <button class="state-tab" type="button" role="tab" aria-selected="false" aria-controls="photoShowcase" tabindex="-1" data-photo-state="failed">拍摄失败</button>
+      <button class="state-tab" type="button" role="tab" aria-selected="false" aria-controls="photoShowcase" tabindex="-1" data-photo-state="no-camera">无摄像头</button>
+      <button class="state-tab" type="button" role="tab" aria-selected="false" aria-controls="photoShowcase" tabindex="-1" data-photo-state="error">摄像头异常</button>
+      <button class="state-tab" type="button" role="tab" aria-selected="false" aria-controls="photoShowcase" tabindex="-1" data-photo-state="no-frame">无画面</button>
+    </div>
+
+    <section class="showcase" id="photoShowcase" role="tabpanel" aria-label="头像拍摄弹窗设计稿">
+      <div class="modal-canvas modal-canvas--tall">
+        <iframe class="backdrop-frame" src="login.html?embed=1&amp;boot=ready&amp;tab=exam&amp;apply=mobile" title="申请登录窗口背景" tabindex="-1" aria-hidden="true" inert></iframe>
+        <div class="modal-scrim" aria-hidden="true"></div>
+        <div class="modal-dialog-wrap">
+          <section class="dialog-window photo-window" id="photoDialog" role="dialog" aria-modal="true" aria-labelledby="photoTitle" aria-describedby="photoSubtitle" data-state="ready">
+            <header class="dialog-chrome">
+              <img class="dialog-chrome-icon" src="assets/app-icon.png" width="18" height="18" alt="">
+              <span class="dialog-chrome-title">拍摄头像</span>
+              <button class="dialog-chrome-close" type="button" aria-label="关闭拍摄头像弹窗" data-doc-demo="设计稿演示：关闭拍摄头像弹窗">
+                <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+              </button>
+            </header>
+
+            <div class="photo-panel">
+              <header class="photo-head">
+                <span class="photo-badge" aria-hidden="true">
+                  <svg class="icon"><use href="#icon-user"></use></svg>
+                </span>
+                <div class="photo-head-copy">
+                  <h2 id="photoTitle">拍摄头像</h2>
+                  <p id="photoSubtitle">请正对摄像头，保持面部清晰、光线充足。拍摄后可以预览并确认。</p>
+                </div>
+              </header>
+
+              <div class="photo-main">
+                <div class="camera-card" id="cameraCard">
+                  <div class="camera-live" id="cameraLive">
+                    <img src="assets/camera-preview.svg" width="400" height="300" alt="摄像头实时画面示意：考生正对镜头">
+                    <span class="camera-live-note">摄像头画面（设计示意）</span>
+                  </div>
+                  <div class="camera-placeholder" id="cameraPlaceholder" hidden>
+                    <span class="camera-placeholder-icon" aria-hidden="true">
+                      <svg class="icon"><use href="#icon-user"></use></svg>
+                    </span>
+                    <p class="camera-placeholder-title" id="cameraPlaceholderTitle">摄像头不可用</p>
+                    <p class="camera-placeholder-detail" id="cameraPlaceholderDetail">未检测到摄像头，请连接摄像头后重新打开此窗口。</p>
+                  </div>
+                </div>
+
+                <aside class="photo-result" aria-label="拍摄预览">
+                  <h3 class="preview-title">拍摄预览</h3>
+                  <div class="preview-slot">
+                    <img class="preview-image" id="previewImage" src="assets/photo-sample.svg" width="200" height="150" alt="已拍摄的头像预览" hidden>
+                    <div class="preview-empty" id="previewEmpty">
+                      <span class="preview-empty-icon" aria-hidden="true">
+                        <svg class="icon"><use href="#icon-user"></use></svg>
+                      </span>
+                      <span>尚未拍摄</span>
+                    </div>
+                  </div>
+                  <div class="capture-status" id="captureStatus" data-state="idle" role="status" aria-live="polite">
+                    <span class="capture-dot" aria-hidden="true"></span>
+                    <span id="captureStatusText">尚未拍摄</span>
+                  </div>
+                </aside>
+              </div>
+
+              <p class="capture-error" id="captureError" role="alert" hidden></p>
+
+              <footer class="photo-actions">
+                <button class="plain-button" type="button" data-doc-demo="设计稿演示：取消（返回申请登录）">取消</button>
+                <span class="dialog-actions-spacer"></span>
+                <button class="secondary-button" id="retakeButton" type="button" hidden>重新拍摄</button>
+                <button class="primary-button" id="captureButton" type="button">拍摄</button>
+                <button class="primary-button" id="useButton" type="button" hidden>使用这张照片</button>
+              </footer>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-notes" aria-label="设计说明">
+      <article class="doc-note">
+        <h2><span class="note-index">1</span>摄像头状态</h2>
+        <p>摄像头就绪时显示深色实时画面；正在启动、未检测到设备、权限异常或没有画面时，在卡片内居中显示 68px 圆形 user 图标、标题与说明。摄像头不可用时「拍摄」按钮禁用。</p>
+      </article>
+      <article class="doc-note">
+        <h2><span class="note-index">2</span>拍摄与确认</h2>
+        <p>点击「拍摄」后按钮变为「正在保存…」并禁用，右侧状态点转为 teal 并显示「正在保存…」。拍摄完成后右侧替换为 200 × 150 预览图，状态变为「已拍摄，请确认使用」，底部出现「重新拍摄」与「使用这张照片」。</p>
+      </article>
+      <article class="doc-note">
+        <h2><span class="note-index">3</span>实现对应</h2>
+        <p>对应 <code>gui/photocapturedialog.cpp</code> 与 <code>resources/photocapture.qss</code>；标题 22 / 650、说明 12、按钮高 40–42，主按钮沿用登录页青绿渐变。本页状态可用 <code>?state=</code> 直达，摄像头画面与照片均为设计示意素材。</p>
+      </article>
+    </section>
+  </main>
+
+  <script src="client.js"></script>
+</body>
+</html>

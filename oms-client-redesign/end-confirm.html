@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>结束考试确认 · OMS 考试客户端界面设计</title>
+  <meta name="description" content="OMS 考试客户端界面设计：结束考试确认弹窗（CloseConfirmDialog）。白色内容直接填满窗口，无灰底卡片壳；输入指定文字后才可确认交卷。包含默认、输入不匹配、匹配、已复制与交卷后状态。">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="assets/app-icon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="client.css">
+</head>
+<body class="doc-shell doc-page">
+  <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+      <path d="M12 3.8 21 19.2H3Z"/>
+      <path d="M12 9.6v4.5"/>
+      <path d="M12 16.9h.01"/>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="11" height="11" rx="2.5"/>
+      <path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>
+    </symbol>
+    <symbol id="icon-check-circle" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="m8.3 12.2 2.5 2.5 4.9-5.1"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#docMain">跳到主要内容</a>
+
+  <header class="doc-header" aria-label="设计稿导航">
+    <a class="doc-brand" href="index.html" aria-label="OMS 考试客户端界面设计 · 返回总览">
+      <img src="assets/app-icon.png" width="24" height="24" alt="">
+      <span class="doc-brand-text">
+        <span class="doc-brand-name">OMS 考试客户端</span>
+        <span class="doc-brand-sub">界面设计</span>
+      </span>
+    </a>
+    <nav class="doc-nav" aria-label="设计稿页面">
+      <a href="index.html">总览</a>
+      <a href="login.html">登录</a>
+      <a href="exam.html">考试</a>
+      <a href="photo-capture.html">头像拍摄</a>
+      <a href="end-confirm.html" aria-current="page">结束确认</a>
+      <a href="message-dialogs.html">消息弹窗</a>
+      <a href="webview-popup.html">WebView 弹窗</a>
+    </nav>
+  </header>
+
+  <main class="doc-main" id="docMain">
+    <header class="doc-intro">
+      <div class="doc-intro-copy">
+        <p class="doc-eyebrow">考试结束 · 交卷确认</p>
+        <h1>结束考试确认</h1>
+        <p>服务器要求考生确认结束考试时弹出。最终形态是白色内容区直接填满弹窗窗口（原生标题栏），没有灰底、白卡、阴影外壳；考生必须原样输入上方卡片中的文字，「确认交卷」才会启用。</p>
+      </div>
+      <div class="doc-facts" aria-label="关键尺寸">
+        <span class="doc-fact"><strong>600 px</strong>窗口宽度</span>
+        <span class="doc-fact"><strong>24 px</strong>内容左右内边距</span>
+        <span class="doc-fact"><strong>#C40C1F</strong>危险按钮</span>
+      </div>
+    </header>
+
+    <div class="state-bar" id="endStateBar" role="tablist" aria-label="结束考试确认状态">
+      <span class="state-bar-label">状态</span>
+      <button class="state-tab" type="button" role="tab" aria-selected="true" aria-controls="endShowcase" tabindex="0" data-end-state="default">默认 · 待输入</button>
+      <button class="state-tab" type="button" role="tab" aria-selected="false" aria-controls="endShowcase" tabindex="-1" data-end-state="mismatch">输入不匹配</button>
+      <button class="state-tab" type="button" role="tab" aria-selected="false" aria-controls="endShowcase" tabindex="-1" data-end-state="match">匹配可确认</button>
+      <button class="state-tab" type="button" role="tab" aria-selected="false" aria-controls="endShowcase" tabindex="-1" data-end-state="copied">已复制</button>
+      <button class="state-tab" type="button" role="tab" aria-selected="false" aria-controls="endShowcase" tabindex="-1" data-end-state="after">交卷后提示</button>
+    </div>
+    <p class="state-hint">提示：也可以直接修改输入框中的文字或点击「复制」体验状态变化；匹配后按 Enter 或点击「确认交卷」会切换到「交卷后提示」。</p>
+
+    <section class="showcase" id="endShowcase" role="tabpanel" aria-label="结束考试确认弹窗设计稿">
+      <div class="modal-canvas">
+        <iframe class="backdrop-frame" id="endBackdropExam" src="exam.html?embed=1" title="考试窗口背景" tabindex="-1" aria-hidden="true" inert></iframe>
+        <iframe class="backdrop-frame" id="endBackdropEnded" src="exam.html?embed=1&amp;state=ended" title="考试已结束窗口背景" tabindex="-1" aria-hidden="true" inert hidden></iframe>
+        <div class="modal-scrim" aria-hidden="true"></div>
+        <div class="modal-dialog-wrap">
+          <!-- 结束考试确认（最终形态）：白色内容区填满窗口，无灰底容器 -->
+          <section class="dialog-window end-confirm-dialog" id="designEndDialog" role="dialog" aria-modal="true" aria-labelledby="designEndTitle" aria-describedby="designEndDesc">
+            <header class="dialog-chrome">
+              <img class="dialog-chrome-icon" src="assets/app-icon.png" width="18" height="18" alt="">
+              <span class="dialog-chrome-title" id="designChromeTitle">结束考试确认</span>
+              <button class="dialog-chrome-close" type="button" aria-label="关闭结束考试确认弹窗" data-doc-demo="设计稿演示：关闭结束考试确认弹窗">
+                <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+              </button>
+            </header>
+            <div class="dialog-panel">
+              <div class="dialog-head">
+                <span class="dialog-badge" data-kind="danger" aria-hidden="true">
+                  <svg class="icon"><use href="#icon-alert"></use></svg>
+                </span>
+                <div class="dialog-head-copy">
+                  <h2 id="designEndTitle">结束考试确认</h2>
+                  <p id="designEndDesc">即将交卷。交卷后，你将失去继续进行考试的权利。输入下方文字后点击确认交卷。</p>
+                </div>
+              </div>
+
+              <div class="confirm-text-card">
+                <code class="confirm-text-value" id="designConfirmText">online-test-0001</code>
+                <button class="copy-button" id="designCopyButton" type="button" aria-label="复制待输入文字">
+                  <svg class="icon copy-icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+                  <svg class="icon check-icon" aria-hidden="true"><use href="#icon-check-circle"></use></svg>
+                  <span class="copy-label" id="designCopyLabel" aria-live="polite">复制</span>
+                </button>
+              </div>
+
+              <label class="sr-only" for="designConfirmInput">请在此输入上方文字</label>
+              <input class="text-field" id="designConfirmInput" type="text" placeholder="请在此输入上方文字" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="designConfirmError designConfirmHint">
+              <p class="field-error" id="designConfirmError" role="alert" hidden>输入内容不一致，请重新核对</p>
+              <p class="sr-only" id="designConfirmHint">输入的文字必须与上方卡片完全一致（区分大小写）；确认按钮在输入匹配前不可用。</p>
+
+              <div class="dialog-actions">
+                <button class="plain-button" type="button" data-doc-demo="设计稿演示：取消（返回考试）">取消</button>
+                <span class="dialog-actions-spacer"></span>
+                <button class="danger-button" id="designConfirmSubmit" type="button" disabled>确认交卷</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 交卷后的消息弹窗（MessageDialog · Warning 最终形态） -->
+          <section class="dialog-window after-dialog" id="designAfterDialog" role="dialog" aria-modal="true" aria-labelledby="designAfterTitle" hidden>
+            <header class="dialog-chrome">
+              <img class="dialog-chrome-icon" src="assets/app-icon.png" width="18" height="18" alt="">
+              <span class="dialog-chrome-title">考试结束</span>
+              <button class="dialog-chrome-close" type="button" aria-label="关闭考试结束弹窗" data-doc-demo="设计稿演示：关闭考试结束弹窗">
+                <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+              </button>
+            </header>
+            <div class="dialog-panel">
+              <div class="dialog-head dialog-head--title-only">
+                <span class="dialog-badge" data-kind="warning" aria-hidden="true">
+                  <svg class="icon"><use href="#icon-alert"></use></svg>
+                </span>
+                <div class="dialog-head-copy">
+                  <h2 id="designAfterTitle">考试结束</h2>
+                </div>
+              </div>
+              <p class="dialog-message">考试已结束，请按监考员指引离开考场。</p>
+              <div class="dialog-actions">
+                <span class="dialog-actions-spacer"></span>
+                <button class="primary-button" type="button" data-doc-demo="设计稿演示：已确认考试结束提示">确定</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-notes" aria-label="设计说明">
+      <article class="doc-note">
+        <h2><span class="note-index">1</span>白色窗口，无灰底容器</h2>
+        <p>最终实现由原生标题栏 + 白色内容区组成，内容直接填满窗口，去掉旧版的灰色背景与「圆角白卡 + 阴影」双层容器。内容左右内边距 24px，窗口宽 600px；标题 20 / 650，说明 13 / 450，正文 14。</p>
+        <ul>
+          <li>输入框自动聚焦，聚焦态为 2px teal 描边</li>
+          <li>取消为左侧 plain 文本按钮；确认按钮在右侧</li>
+          <li>关闭按钮 / Esc / 点击遮罩都返回考试</li>
+        </ul>
+      </article>
+      <article class="doc-note">
+        <h2><span class="note-index">2</span>输入匹配才可确认</h2>
+        <p>「待输入文字」卡片底色 <code>#F7F8FA</code>、12px 圆角、等宽 15 / 650；复制按钮 34px 高，复制后显示 check 图标与「已复制」，1.6 秒后复原。确认按钮默认禁用（<code>#F4DDE0</code> / <code>#EAC4C9</code> / <code>#B47B82</code>）。</p>
+        <ul>
+          <li>输入不匹配：红色描边 + 「输入内容不一致，请重新核对」</li>
+          <li>匹配：确认按钮启用，红底白字 <code>#C40C1F</code>，hover <code>#A90A1A</code></li>
+          <li>按钮圆角 11px、高 42px，最小宽度 132px</li>
+        </ul>
+      </article>
+      <article class="doc-note">
+        <h2><span class="note-index">3</span>实现对应</h2>
+        <p>对应 <code>gui/closeconfirmdialog.cpp</code>、<code>gui/messagedialog.cpp</code> 与 <code>resources/dialogs.qss</code>；窗口标题为「结束考试确认」，待输入文字由服务器下发（示例为考号 <code>online-test-0001</code>）。「交卷后提示」复用 MessageDialog 的 Warning 形态。</p>
+        <ul>
+          <li>快捷状态：<code>?state=default|mismatch|match|copied|after</code></li>
+          <li>弹窗位于考试窗口之上，遮罩为半透明深色 + 轻微模糊</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <script src="client.js"></script>
+</body>
+</html>

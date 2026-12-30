@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录界面 · OMS 考试客户端界面设计</title>
+  <meta name="description" content="OMS 考试客户端界面设计：登录窗口。常驻客户端二维码，以及扫码登录、考号密码登录、一键登录与申请登录（手机申请 / 客户端申请）；支持非管理员提醒条状态。">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/app-icon.png" type="image/png">
+  <script>
+    // Apply the appearance before first paint so there is no flash.
+    (function () {
+      var theme = 'light';
+      try {
+        var q = new URLSearchParams(location.search).get('theme');
+        if (q === 'dark') theme = 'dark';
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="client.css">
+</head>
+<body class="doc-shell">
+  <!-- Reusable line icons, drawn in the spirit of a calm desktop symbol set. -->
+  <svg class="svg-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="icon-square" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.2"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="3"/>
+      <path d="M16 3v4M8 3v4M3.5 9.5h17"/>
+      <path d="M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5V12l3 2"/>
+    </symbol>
+    <symbol id="icon-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="icon-chevron-down" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M3.5 12h17M12 3.5c2.3 2.3 3.4 5.2 3.4 8.5s-1.1 6.2-3.4 8.5c-2.3-2.3-3.4-5.2-3.4-8.5S9.7 5.8 12 3.5Z"/>
+    </symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.7"/>
+      <path d="M9.6 9.3a2.5 2.5 0 1 1 4 2c-.9.6-1.6 1.1-1.6 2.2"/>
+      <path d="M12 16.8h.01"/>
+    </symbol>
+    <symbol id="icon-shield-check" viewBox="0 0 24 24">
+      <path d="M12 2.8 4.8 5.7v5.6c0 4.5 2.9 8 7.2 9.9 4.3-1.9 7.2-5.4 7.2-9.9V5.7L12 2.8Z"/>
+      <path d="m8.8 12 2.2 2.2 4.2-4.4"/>
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10.5" width="14" height="10" rx="3"/>
+      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>
+      <path d="M12 14.5v2"/>
+    </symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24">
+      <path d="M2.8 12s3.3-6.2 9.2-6.2S21.2 12 21.2 12s-3.3 6.2-9.2 6.2S2.8 12 2.8 12Z"/>
+      <circle cx="12" cy="12" r="2.8"/>
+    </symbol>
+    <symbol id="icon-eye-off" viewBox="0 0 24 24">
+      <path d="M3 3l18 18"/>
+      <path d="M10.6 6.1A9.9 9.9 0 0 1 12 5.8c5.9 0 9.2 6.2 9.2 6.2a15.7 15.7 0 0 1-2.6 3.4"/>
+      <path d="M6.3 7.6A15.6 15.6 0 0 0 2.8 12s3.3 6.2 9.2 6.2c1.3 0 2.5-.3 3.6-.7"/>
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>
+    </symbol>
+    <symbol id="icon-qr" viewBox="0 0 24 24">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/>
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/>
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/>
+      <path d="M7 7h.01M17 7h.01M7 17h.01"/>
+      <path d="M14 14h2.5v2.5H14zM18.5 14H20v2.5M14 18.5V20h2.5M18.5 18.5H20V20"/>
+    </symbol>
+    <symbol id="icon-seat" viewBox="0 0 24 24">
+      <path d="M7 11V6.5A2.5 2.5 0 0 1 9.5 4h5A2.5 2.5 0 0 1 17 6.5V11"/>
+      <path d="M4.5 11h15v4.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2Z"/>
+      <path d="M7.5 17.5V21M16.5 17.5V21"/>
+    </symbol>
+    <symbol id="icon-phone" viewBox="0 0 24 24">
+      <rect x="6.5" y="2.5" width="11" height="19" rx="3"/>
+      <path d="M10.5 5.4h3M10.6 18.6h2.8"/>
+    </symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+      <path d="M12 3.8 21 19.2H3Z"/>
+      <path d="M12 9.6v4.5"/>
+      <path d="M12 16.9h.01"/>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#appWindow">跳到主要内容</a>
+
+  <!-- 设计稿导航：不属于客户端界面，仅用于在设计稿站内切换页面与状态 -->
+  <header class="doc-header" aria-label="设计稿导航">
+    <a class="doc-brand" href="index.html" aria-label="OMS 考试客户端界面设计 · 返回总览">
+      <img src="assets/app-icon.png" width="24" height="24" alt="">
+      <span class="doc-brand-text">
+        <span class="doc-brand-name">OMS 考试客户端</span>
+        <span class="doc-brand-sub">界面设计</span>
+      </span>
+    </a>
+    <nav class="doc-nav" aria-label="设计稿页面">
+      <a href="index.html">总览</a>
+      <a href="login.html" aria-current="page">登录</a>
+      <a href="exam.html">考试</a>
+      <a href="photo-capture.html">头像拍摄</a>
+      <a href="end-confirm.html">结束确认</a>
+      <a href="message-dialogs.html">消息弹窗</a>
+      <a href="webview-popup.html">WebView 弹窗</a>
+    </nav>
+    <div class="doc-controls">
+      <label class="doc-switch" title="模拟以非管理员身份启动客户端（等价于 ?admin=0）">
+        <input type="checkbox" id="adminToggle" role="switch">
+        <span class="doc-switch-track" aria-hidden="true"></span>
+        <span class="doc-switch-text">非管理员提醒</span>
+      </label>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="stage-ambient" aria-hidden="true">
+      <span class="orb orb-a"></span>
+      <span class="orb orb-b"></span>
+      <span class="orb orb-c"></span>
+      <span class="orb orb-d"></span>
+    </div>
+
+    <main class="app-window" id="appWindow" aria-label="OMS 考试客户端 v2.1.3">
+      <header class="titlebar">
+        <div class="app-identity">
+          <img class="app-icon" src="assets/app-icon.png" width="26" height="26" alt="">
+          <span class="app-title">OMS 考试客户端</span>
+          <span class="version-pill">v2.1.3</span>
+        </div>
+        <div class="window-actions" aria-hidden="true">
+          <span class="window-action"><svg class="icon"><use href="#icon-minus"></use></svg></span>
+          <span class="window-action"><svg class="icon"><use href="#icon-square"></use></svg></span>
+          <span class="window-action is-close"><svg class="icon"><use href="#icon-close"></use></svg></span>
+        </div>
+      </header>
+
+      <!-- 最终形态：非管理员启动时，在窗口内容顶部显示的琥珀色提醒条（?admin=0） -->
+      <div class="admin-banner" id="adminBanner" role="alert" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
+        <span>当前未以管理员身份运行，监考与网络限制功能可能无法生效，请以管理员身份重新启动客户端。</span>
+      </div>
+
+      <div class="window-body">
+        <!-- 常驻左侧：客户端二维码，不随右侧方式切换而消失 -->
+        <section class="qr-pane" aria-labelledby="qrTitle">
+          <div class="qr-inner">
+            <div class="qr-head">
+              <h2 id="qrTitle">客户端二维码</h2>
+            </div>
+
+            <div class="qr-figure">
+              <span class="qr-ring qr-ring-a" aria-hidden="true"></span>
+              <span class="qr-ring qr-ring-b" aria-hidden="true"></span>
+              <span class="qr-halo" aria-hidden="true"></span>
+              <div class="qr-frame">
+                <div class="qr-placeholder" id="qrPlaceholder">
+                  <svg class="icon qr-placeholder-icon" aria-hidden="true"><use href="#icon-qr"></use></svg>
+                  <span class="qr-placeholder-text">二维码尚未生成</span>
+                  <span class="qr-placeholder-shimmer" aria-hidden="true"></span>
+                </div>
+                <img id="qrImage" src="assets/qr-login-a.svg" width="216" height="216" alt="客户端二维码，供监考员使用 OMS 监考小程序扫码登录" hidden>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右侧：扫码登录说明、考号密码登录、一键登录、申请登录 -->
+        <section class="method-pane" aria-labelledby="loginHeading">
+          <div class="method-motif-layer" aria-hidden="true">
+            <div class="method-motif">
+              <span class="method-orbit method-orbit-a"></span>
+              <span class="method-orbit method-orbit-b"></span>
+              <span class="method-orbit method-orbit-c"></span>
+            </div>
+          </div>
+
+          <div class="method-inner">
+            <header class="page-head">
+              <div class="page-head-copy">
+                <h1 id="loginHeading">欢迎参加考试</h1>
+                <p id="pageSubtitle">正在准备考试环境，请稍候。</p>
+              </div>
+            </header>
+
+            <!-- 启动加载：检查本地文件完整性，完成后进入登录界面并生成二维码 -->
+            <div class="boot-view" id="bootView">
+              <div class="surface boot-card">
+                <div class="boot-card-head">
+                  <span class="boot-badge" aria-hidden="true">
+                    <svg class="icon"><use href="#icon-shield-check"></use></svg>
+                  </span>
+                  <div>
+                    <h2 id="bootTitle">检查本地文件完整性</h2>
+                    <p>正在校验考试客户端所需文件，请稍候。</p>
+                  </div>
+                </div>
+
+                <div class="boot-progress" id="bootProgress" role="progressbar" aria-labelledby="bootTitle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%">
+                  <span class="boot-progress-fill" id="bootProgressFill"></span>
+                </div>
+
+                <div class="boot-progress-meta">
+                  <span id="bootStatus">正在校验客户端文件…</span>
+                  <strong id="bootPercent">0%</strong>
+                </div>
+
+                <p class="boot-note">检查完成后将自动进入登录界面，请保持客户端打开。</p>
+              </div>
+            </div>
+
+            <div class="segmented" id="loginTabs" role="tablist" aria-label="登录方式" style="--seg-index: 0;" hidden>
+              <span class="segmented-thumb" aria-hidden="true"></span>
+              <button class="segment" id="tab-qr" type="button" role="tab" aria-selected="true" aria-controls="panel-qr" tabindex="0" data-tab="qr">扫码登录</button>
+              <button class="segment" id="tab-password" type="button" role="tab" aria-selected="false" aria-controls="panel-password" tabindex="-1" data-tab="password">考号密码登录</button>
+              <button class="segment" id="tab-oneclick" type="button" role="tab" aria-selected="false" aria-controls="panel-oneclick" tabindex="-1" data-tab="oneclick">一键登录</button>
+              <button class="segment" id="tab-exam" type="button" role="tab" aria-selected="false" aria-controls="panel-exam" tabindex="-1" data-tab="exam">申请登录</button>
+            </div>
+
+            <div class="panels" id="loginPanels" hidden>
+              <!-- 扫码登录（默认） -->
+              <section class="panel is-active" id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" data-panel="qr">
+                <div class="surface instruction-panel">
+                  <h2>请让监考员使用 OMS 监考小程序扫码登录</h2>
+                  <p>二维码长期有效，无需刷新；左侧能显示二维码，即表示客户端已连接成功。</p>
+                  <p class="helper-note">可点击底栏的“微信小程序二维码”，用微信扫码打开小程序。</p>
+                </div>
+              </section>
+
+              <!-- 考号密码登录 -->
+              <section class="panel" id="panel-password" role="tabpanel" aria-labelledby="tab-password" data-panel="password" hidden>
+                <div class="surface panel-surface">
+                  <form class="form" id="passwordForm" novalidate autocomplete="off">
+                    <div class="panel-head">
+                      <h2>考号密码登录</h2>
+                    </div>
+
+                    <div class="field">
+                      <label for="candidateId">考号</label>
+                      <div class="input-wrap">
+                        <input id="candidateId" name="candidateId" type="text" placeholder="请输入考号" autocomplete="username" spellcheck="false" aria-required="true" aria-describedby="candidateIdError">
+                      </div>
+                      <p class="field-error" id="candidateIdError" role="alert" hidden></p>
+                    </div>
+
+                    <div class="field">
+                      <label for="password">密码</label>
+                      <div class="input-wrap">
+                        <input id="password" name="password" type="password" placeholder="请输入密码" autocomplete="current-password" aria-required="true" aria-describedby="passwordError">
+                        <button class="input-affix" id="passwordToggle" type="button" aria-label="显示密码" aria-pressed="false">
+                          <svg class="icon eye-open" aria-hidden="true"><use href="#icon-eye"></use></svg>
+                          <svg class="icon eye-closed" aria-hidden="true"><use href="#icon-eye-off"></use></svg>
+                        </button>
+                      </div>
+                      <p class="field-error" id="passwordError" role="alert" hidden></p>
+                    </div>
+
+                    <button class="btn btn-primary btn-block" id="passwordSubmit" type="submit">登录</button>
+                  </form>
+                </div>
+              </section>
+
+              <!-- 一键登录：只读，等待监考员操作 -->
+              <section class="panel" id="panel-oneclick" role="tabpanel" aria-labelledby="tab-oneclick" data-panel="oneclick" hidden>
+                <div class="surface panel-surface" id="oneClickBound">
+                  <h2 class="panel-message">此客户端已绑定以下考场和座位，请等待监考员操作</h2>
+                  <div class="bound-seats-wrap" id="boundSeatsWrap">
+                    <ul class="bound-seats" id="boundSeats" aria-label="已绑定的考场和座位">
+                      <li class="bound-seat">
+                        <span class="seat-meta">
+                          <span class="seat-label">考场</span>
+                          <strong class="seat-name">oms模拟测试</strong>
+                        </span>
+                        <span class="seat-tile">
+                          <span>座位号</span>
+                          <strong>30</strong>
+                        </span>
+                      </li>
+
+                      <li class="bound-seat">
+                        <span class="seat-meta">
+                          <span class="seat-label">考场</span>
+                          <strong class="seat-name">asmn1</strong>
+                        </span>
+                        <span class="seat-tile">
+                          <span>座位号</span>
+                          <strong>1</strong>
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="surface oneclick-empty" id="oneClickEmpty" hidden>
+                  <span class="empty-icon" aria-hidden="true">
+                    <svg class="icon"><use href="#icon-seat"></use></svg>
+                  </span>
+                  <h2 class="panel-message">一键登录需要监考员先使用 OMS 监考小程序将此客户端绑定考场座位</h2>
+                  <p class="empty-hint">可点击底栏的“微信小程序二维码”，用微信扫码打开小程序。</p>
+                </div>
+              </section>
+
+              <!-- 申请登录：再分手机申请与客户端申请 -->
+              <section class="panel" id="panel-exam" role="tabpanel" aria-labelledby="tab-exam" data-panel="exam" hidden>
+                <div class="subsegmented" id="applyTabs" role="tablist" aria-label="申请方式" style="--sub-index: 0;">
+                  <span class="subsegmented-thumb" aria-hidden="true"></span>
+                  <button class="subsegment" id="apply-tab-mobile" type="button" role="tab" aria-selected="true" aria-controls="apply-panel-mobile" tabindex="0" data-apply-tab="mobile">手机申请</button>
+                  <button class="subsegment" id="apply-tab-client" type="button" role="tab" aria-selected="false" aria-controls="apply-panel-client" tabindex="-1" data-apply-tab="client">客户端申请</button>
+                </div>
+
+                <div class="apply-panels">
+                  <!-- 手机申请：用手机微信扫描考试提供的考试码，按后续提示继续 -->
+                  <section class="apply-panel is-active" id="apply-panel-mobile" role="tabpanel" aria-labelledby="apply-tab-mobile" data-apply-panel="mobile">
+                    <div class="surface apply-mobile">
+                      <div class="apply-mobile-visual" aria-hidden="true">
+                        <svg class="icon apply-mobile-phone"><use href="#icon-phone"></use></svg>
+                        <span class="apply-mobile-qr"><svg class="icon"><use href="#icon-qr"></use></svg></span>
+                      </div>
+                      <h2>使用手机微信扫描考试码</h2>
+                      <p>请使用手机微信扫描考试提供的考试码，然后根据后续提示继续申请。</p>
+                    </div>
+                  </section>
+
+                  <!-- 客户端申请：填写考试号 → 下一步 → 核对考试信息与填写考生信息 -->
+                  <section class="apply-panel" id="apply-panel-client" role="tabpanel" aria-labelledby="apply-tab-client" data-apply-panel="client" hidden>
+                    <div class="exam-stack">
+                      <!-- 第 1 步：查询考试 -->
+                      <div class="surface panel-surface exam-card" id="examQueryCard">
+                        <form class="form" id="examQueryForm" novalidate autocomplete="off">
+                          <div class="section-head">
+                            <span class="step-badge" aria-hidden="true">1</span>
+                            <div>
+                              <h2>查询考试</h2>
+                              <p>选择考试日期并输入考试号，查询对应的考试信息。</p>
+                            </div>
+                          </div>
+
+                          <div class="field-row">
+                            <div class="field">
+                              <span class="field-label">考试日期</span>
+                              <div class="date-field">
+                                <span id="examDateText">2026年12月28日</span>
+                                <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+                              </div>
+                            </div>
+
+                            <div class="field">
+                              <label for="examCodeInput">考试号</label>
+                              <div class="input-wrap">
+                                <input id="examCodeInput" name="examCode" type="text" placeholder="例如 0001" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="examCodeError">
+                              </div>
+                              <p class="field-error" id="examCodeError" role="alert" hidden></p>
+                            </div>
+                          </div>
+
+                          <button class="btn btn-primary btn-block" id="querySubmit" type="submit">下一步</button>
+                        </form>
+                      </div>
+
+                      <div class="surface candidate-ghost" id="candidateGhost">
+                        <div class="section-head">
+                          <span class="step-badge step-badge--quiet" aria-hidden="true">2</span>
+                          <div>
+                            <h2>考试信息与考生信息</h2>
+                            <p>点击“下一步”后，将在此显示考试信息，并填写单位、考号与姓名。</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- 第 2 步：上方考试信息（可后退），下方考生信息表单 -->
+                      <div class="surface panel-surface exam-card exam-info" id="examInfoCard" hidden>
+                        <div class="exam-info-head">
+                          <div class="section-head">
+                            <span class="step-badge" aria-hidden="true">2</span>
+                            <div>
+                              <h2>考试信息</h2>
+                              <p>请核对考试名称、考试时间与考试须知。</p>
+                            </div>
+                          </div>
+                          <button class="btn btn-plain exam-info-back" id="examBack" type="button">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+                            <span>后退</span>
+                          </button>
+                        </div>
+
+                        <h3 class="exam-info-name" id="examInfoName" tabindex="-1">2026 年 OMS 模拟考试（一）</h3>
+                        <p class="exam-info-time">
+                          <svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg>
+                          <span class="exam-info-time-label">考试时间</span>
+                          <strong>2026年12月28日 09:00 – 11:00</strong>
+                        </p>
+
+                        <details class="exam-notice" id="examNotice">
+                          <summary>
+                            <span>考试须知</span>
+                            <svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                          </summary>
+                          <ol class="exam-notice-list">
+                            <li>请提前 15 分钟到达考场，凭准考证和有效身份证件入场。</li>
+                            <li>考试开始 15 分钟后禁止入场，考试结束前 30 分钟方可交卷离场。</li>
+                            <li>严禁携带手机、智能手表等电子设备及与考试无关的资料进入考场。</li>
+                            <li>请自觉遵守考场纪律，服从监考员安排。</li>
+                          </ol>
+                        </details>
+                      </div>
+
+                      <div class="surface panel-surface exam-card" id="candidateCard" hidden>
+                        <form class="form" id="candidateForm" novalidate autocomplete="off">
+                          <div class="section-head">
+                            <div>
+                              <h2>填写考生信息</h2>
+                              <p>请填写单位、考号与姓名，然后申请登录。</p>
+                            </div>
+                          </div>
+
+                          <div class="field-row field-row--three">
+                            <div class="field">
+                              <label for="orgSelect">单位</label>
+                              <div class="select-wrap">
+                                <select id="orgSelect" name="org" class="is-placeholder" aria-required="true" aria-describedby="orgError">
+                                  <option value="" disabled selected>请选择单位</option>
+                                  <option value="OMS 模拟测试中心">OMS 模拟测试中心</option>
+                                  <option value="示例单位 A">示例单位 A</option>
+                                  <option value="示例单位 B">示例单位 B</option>
+                                </select>
+                                <svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+                              </div>
+                              <p class="field-error" id="orgError" role="alert" hidden></p>
+                            </div>
+
+                            <div class="field">
+                              <label for="candidateNo">考号</label>
+                              <div class="input-wrap">
+                                <input id="candidateNo" name="candidateNo" type="text" placeholder="请输入考号" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="candidateNoError">
+                              </div>
+                              <p class="field-error" id="candidateNoError" role="alert" hidden></p>
+                            </div>
+
+                            <div class="field">
+                              <label for="candidateName">姓名</label>
+                              <div class="input-wrap">
+                                <input id="candidateName" name="candidateName" type="text" placeholder="请输入姓名" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="candidateNameError">
+                              </div>
+                              <p class="field-error" id="candidateNameError" role="alert" hidden></p>
+                            </div>
+                          </div>
+
+                          <button class="btn btn-primary btn-block" id="applySubmit" type="submit">申请登录</button>
+                        </form>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="statusbar">
+        <div class="server-status" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>已连接到服务器</span>
+        </div>
+        <div class="status-actions">
+          <div class="mini-qr" id="miniQr">
+            <button class="footer-qr-button" id="miniQrButton" type="button" aria-expanded="false" aria-haspopup="dialog" aria-controls="miniQrPopover">
+              <svg class="icon" aria-hidden="true"><use href="#icon-qr"></use></svg>
+              <span>微信小程序二维码</span>
+            </button>
+
+            <div class="mini-qr-popover" id="miniQrPopover" role="dialog" aria-modal="false" aria-label="OMS 监考小程序二维码" hidden>
+              <button class="icon-button mini-qr-close" id="miniQrClose" type="button" aria-label="关闭微信小程序二维码">
+                <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+              </button>
+              <div class="mini-qr-frame">
+                <img src="assets/qr-miniprogram.png" width="172" height="172" alt="OMS 监考小程序码">
+              </div>
+              <strong class="mini-qr-title">OMS 监考小程序</strong>
+              <span class="mini-qr-caption">请监考员用微信扫码打开小程序</span>
+            </div>
+          </div>
+
+          <a class="footer-link" id="helpLink" href="#" data-doc-action="help">
+            <svg class="icon" aria-hidden="true"><use href="#icon-help"></use></svg>
+            <span>使用帮助</span>
+          </a>
+          <span class="status-divider" aria-hidden="true"></span>
+          <label class="language-control">
+            <svg class="icon" aria-hidden="true"><use href="#icon-globe"></use></svg>
+            <span class="sr-only">界面语言</span>
+            <select id="languageSelect" aria-label="界面语言">
+              <option value="zh-CN">中文</option>
+            </select>
+            <svg class="icon chevron" aria-hidden="true"><use href="#icon-chevron-down"></use></svg>
+          </label>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>

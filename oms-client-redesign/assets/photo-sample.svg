@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" role="img" aria-label="头像拍摄结果设计示意">
+  <defs>
+    <linearGradient id="photoBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef5fb"/>
+      <stop offset="0.55" stop-color="#d8e6f2"/>
+      <stop offset="1" stop-color="#b9d0e3"/>
+    </linearGradient>
+    <radialGradient id="photoGlow" cx="50%" cy="32%" r="70%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="photoShirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f6f84"/>
+      <stop offset="1" stop-color="#2b4354"/>
+    </linearGradient>
+    <linearGradient id="photoSkin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0d6c5"/>
+      <stop offset="1" stop-color="#e2bfa9"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#photoBg)"/>
+  <rect width="400" height="300" fill="url(#photoGlow)"/>
+  <g opacity="0.5" fill="#ffffff">
+    <rect x="20" y="26" width="90" height="118" rx="10" transform="rotate(-5 65 85)"/>
+    <rect x="292" y="36" width="74" height="96" rx="10" transform="rotate(6 329 84)"/>
+  </g>
+  <ellipse cx="200" cy="302" rx="128" ry="88" fill="url(#photoShirt)"/>
+  <rect x="178" y="178" width="44" height="46" rx="20" fill="#dfb9a2"/>
+  <path d="M138 126c0-42 27-70 62-70s62 28 62 70c0 38-28 68-62 68s-62-30-62-68Z" fill="url(#photoSkin)"/>
+  <path d="M138 122c-2-45 26-76 64-76 39 0 66 28 66 74-7-17-16-27-29-33-6 11-24 17-49 17-20 0-32-4-37-9-8 8-12 17-15 27Z" fill="#2c3a43"/>
+  <path d="M158 143c5 13 17 23 42 23s37-10 42-23c-11 5-25 8-42 8s-31-3-42-8Z" fill="#c98f7a" opacity="0.35"/>
+  <ellipse cx="174" cy="132" rx="4.2" ry="5.2" fill="#2a3238"/>
+  <ellipse cx="226" cy="132" rx="4.2" ry="5.2" fill="#2a3238"/>
+  <path d="M163 118c6-4 14-4 20-1M217 117c6-3 14-3 20 1" fill="none" stroke="#2c3a43" stroke-width="3" stroke-linecap="round"/>
+  <path d="M200 138c-2 8-3 12 2 15 3 2 7 1 9-1" fill="none" stroke="#c08d77" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M186 170c8 5 20 5 28 0" fill="none" stroke="#b06a5c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M132 240c10-36 32-55 68-55s58 19 68 55" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3"/>
+  <rect x="0" y="0" width="400" height="300" fill="none" stroke="#0d1a24" stroke-opacity="0.06"/>
+</svg>

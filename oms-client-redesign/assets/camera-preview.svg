@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" role="img" aria-label="摄像头实时画面设计示意">
+  <defs>
+    <linearGradient id="camBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#33474f"/>
+      <stop offset="0.55" stop-color="#1a2a31"/>
+      <stop offset="1" stop-color="#0a1418"/>
+    </linearGradient>
+    <radialGradient id="camGlow" cx="72%" cy="22%" r="62%">
+      <stop offset="0" stop-color="#9fe3d9" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#9fe3d9" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="camShirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d8492"/>
+      <stop offset="1" stop-color="#2c444f"/>
+    </linearGradient>
+    <linearGradient id="camSkin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0d6c5"/>
+      <stop offset="1" stop-color="#dcb69f"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#camBg)"/>
+  <rect width="400" height="300" fill="url(#camGlow)"/>
+  <g opacity="0.5">
+    <rect x="284" y="26" width="86" height="126" rx="8" fill="#cfe8ff" opacity="0.14"/>
+    <rect x="292" y="34" width="70" height="110" rx="5" fill="#dff2ff" opacity="0.16"/>
+    <rect x="24" y="44" width="72" height="96" rx="8" fill="#ffffff" opacity="0.05" transform="rotate(-4 60 92)"/>
+  </g>
+  <ellipse cx="200" cy="304" rx="132" ry="92" fill="url(#camShirt)"/>
+  <rect x="178" y="178" width="44" height="48" rx="20" fill="#d7b098"/>
+  <path d="M138 124c0-43 27-71 62-71s62 28 62 71c0 39-28 69-62 69s-62-30-62-69Z" fill="url(#camSkin)"/>
+  <path d="M137 120c-2-46 27-78 65-78 40 0 67 29 67 76-7-17-16-27-29-33-6 11-24 17-49 17-20 0-32-4-37-9-8 8-12 17-15 27Z" fill="#26343c"/>
+  <ellipse cx="174" cy="132" rx="4.2" ry="5.2" fill="#222b31"/>
+  <ellipse cx="226" cy="132" rx="4.2" ry="5.2" fill="#222b31"/>
+  <path d="M163 118c6-4 14-4 20-1M217 117c6-3 14-3 20 1" fill="none" stroke="#26343c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M200 138c-2 8-3 12 2 15 3 2 7 1 9-1" fill="none" stroke="#b78570" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M186 170c8 5 20 5 28 0" fill="none" stroke="#a9655a" stroke-width="3" stroke-linecap="round"/>
+  <rect x="0" y="236" width="400" height="64" fill="#050a0d" opacity="0.32"/>
+</svg>
