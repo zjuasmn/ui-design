@@ -14,21 +14,25 @@
  *     favicon.png                   站点图标（来自 assets/app-icon.png）
  *     oms-client-redesign/          登录原型：index.html + styles.css + app.js + assets/...
  *     oms-dashboard/                监考考试概览：index.html + styles.css + app.js + assets/...
+ *     oms-exam-redesign/            单场考试工作台：Vite 构建产物（index.html + assets/...）
  *
  * 工作方式：
- *   1. 清空 dist/（避免残留上一次部署的旧文件）；
- *   2. 把每个设计复制到 dist/<slug>/：
- *      - 入口文件与 sourceDir（可选，项目根下的设计目录）一起决定源文件；
+ *   1. 对声明了 buildScript 的设计，先用 `npm run <buildScript>` 构建（构建产物留在设计目录内）；
+ *   2. 清空 dist/（避免残留上一次部署的旧文件）；
+ *   3. 把每个设计复制到 dist/<slug>/：
+ *      - 静态设计：入口文件与 sourceDir（可选，项目根下的设计目录）一起决定源文件；
  *      - 从 HTML 的 src / href 与 CSS 的 url() / @import 中解析相对路径，
  *        把引用到的资源（图片、字体等）按原目录结构一并复制；
+ *      - 构建型设计：声明 outputDir 时，把 sourceDir/outputDir（如 dist/）整目录复制；
  *      - 字体许可证随字体一起分发；
  *      - 引用了不存在的本地资源时直接报错，避免部署出坏链页面；
- *   3. 扫描 dist/ 下包含 index.html 的子目录，生成根目录列表页。
+ *   4. 扫描 dist/ 下包含 index.html 的子目录，生成根目录列表页。
  *
  * 新增设计时在 DESIGNS 中追加一项；页面新增的图片 / 字体只要被 HTML 或 CSS
  * 引用就会自动收集，无需修改本脚本。
  */
 
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -64,6 +68,14 @@ const DESIGNS = [
     entryFiles: ['index.html', 'styles.css', 'app.js'],
     extraFiles: ['assets/fonts/Inter-LICENSE.txt'],
   },
+  {
+    slug: 'oms-exam-redesign',
+    title: 'OMS 监考 · 单场考试工作台交互重构',
+    /** 独立 Vite 原型：先构建，再把构建产物整目录发布。 */
+    sourceDir: 'oms-exam-redesign',
+    buildScript: 'build',
+    outputDir: 'dist',
+  },
 ];
 
 /** 外链、协议相对地址、data: 等内联资源与页内锚点都不需要复制。 */
@@ -94,6 +106,23 @@ function stripQueryAndHash(ref) {
 function isLocalFile(relativePath) {
   const absolute = path.join(ROOT, relativePath);
   return fs.existsSync(absolute) && fs.statSync(absolute).isFile();
+}
+
+/** 构建声明了 buildScript 的设计，失败时立即退出。 */
+function buildDesign(design) {
+  if (!design.buildScript) return;
+  if (!design.sourceDir) fail(`${design.slug} 声明了 buildScript，但没有 sourceDir`);
+
+  console.log(`构建 ${design.slug}：npm run ${design.buildScript} --workspace ${design.sourceDir}`);
+  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const result = spawnSync(npm, ['run', design.buildScript, '--workspace', design.sourceDir], {
+    cwd: ROOT,
+    stdio: 'inherit',
+  });
+  if (result.error) fail(`${design.slug} 构建无法启动：${result.error.message}`);
+  if (result.status !== 0) {
+    fail(`${design.slug} 构建失败：npm run ${design.buildScript} 退出码 ${result.status}`);
+  }
 }
 
 /** 列出某个 HTML / CSS 文件引用的本地路径（已去掉 query / hash）。 */
@@ -137,8 +166,53 @@ function resolveReference(fromFile, ref, warnings) {
   return resolved;
 }
 
-/** 复制某个设计的入口文件与全部被引用资源到 dist/<slug>/，返回 dist 内的相对路径列表。 */
+/** 递归列出项目根下某个目录中的全部文件（POSIX 风格相对路径，按名称排序）。 */
+function listFilesRecursive(relativeDir) {
+  const files = [];
+  const walk = (absoluteDir, relativePrefix) => {
+    const entries = fs
+      .readdirSync(absoluteDir, { withFileTypes: true })
+      .sort((a, b) => a.name.localeCompare(b.name, 'en'));
+    for (const entry of entries) {
+      const relativePath = relativePrefix ? `${relativePrefix}/${entry.name}` : entry.name;
+      const absolutePath = path.join(absoluteDir, entry.name);
+      if (entry.isDirectory()) walk(absolutePath, relativePath);
+      else if (entry.isFile()) files.push(relativePath);
+    }
+  };
+  walk(path.join(ROOT, relativeDir), '');
+  return files;
+}
+
+/** 把构建型设计的输出目录整目录复制到 dist/<slug>/，返回 dist 内的相对路径列表。 */
+function copyBuiltDesign(design) {
+  if (!design.sourceDir) fail(`${design.slug} 使用 outputDir 时必须声明 sourceDir`);
+
+  const outputRelative = `${design.sourceDir}/${design.outputDir}`;
+  const outputRoot = path.join(ROOT, outputRelative);
+  if (!fs.existsSync(outputRoot) || !fs.statSync(outputRoot).isDirectory()) {
+    fail(`缺少构建产物目录：${outputRelative}（请确认构建已成功执行）`);
+  }
+
+  const files = listFilesRecursive(outputRelative);
+  if (!files.includes('index.html')) {
+    fail(`构建产物缺少入口文件：${outputRelative}/index.html`);
+  }
+
+  const copied = [];
+  for (const file of files) {
+    const target = path.join(DIST, design.slug, file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.copyFileSync(path.join(outputRoot, file), target);
+    copied.push(`${design.slug}/${file}`);
+  }
+  return copied;
+}
+
+/** 复制某个设计到 dist/<slug>/，返回 dist 内的相对路径列表。 */
 function copyDesign(design, warnings) {
+  if (design.outputDir) return copyBuiltDesign(design);
+
   const sourceDir = design.sourceDir ? design.sourceDir.replace(/\/+$/, '') : '';
   const sourcePath = (file) => (sourceDir ? `${sourceDir}/${file}` : file);
   const targetPath = (file) => {
@@ -391,7 +465,18 @@ function deploy() {
     if (design.sourceDir && !/^[a-z0-9][a-z0-9_-]*$/i.test(design.sourceDir)) {
       fail(`设计目录名不合法：${design.sourceDir}`);
     }
+    if (design.outputDir && !/^[a-z0-9][a-z0-9_-]*$/i.test(design.outputDir)) {
+      fail(`构建输出目录名不合法：${design.outputDir}`);
+    }
+    if (design.buildScript && !design.sourceDir) {
+      fail(`${design.slug} 声明了 buildScript，但没有 sourceDir`);
+    }
+    if (design.outputDir && !design.sourceDir) {
+      fail(`${design.slug} 使用 outputDir 时必须声明 sourceDir`);
+    }
   }
+
+  for (const design of DESIGNS) buildDesign(design);
 
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });

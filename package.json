@@ -2,7 +2,10 @@
   "name": "oms-login-prototype",
   "version": "1.0.0",
   "private": true,
-  "description": "OMS 考试客户端与监考端界面设计原型及自动化检查",
+  "description": "OMS 考试客户端、监考端与单场考试工作台的界面设计原型及自动化检查",
+  "workspaces": [
+    "oms-exam-redesign"
+  ],
   "scripts": {
     "test": "node tests/verify.js && node tests/verify-exam.js && node tests/verify-dashboard.js",
     "test:login": "node tests/verify.js",
@@ -10,6 +13,9 @@
     "test:dashboard": "node tests/verify-dashboard.js",
     "screenshots": "node tests/screenshots.js && node tests/screenshots-dashboard.js",
     "screenshots:dashboard": "node tests/screenshots-dashboard.js",
+    "dev:redesign": "npm run dev --workspace oms-exam-redesign",
+    "build:redesign": "npm run build --workspace oms-exam-redesign",
+    "preview:redesign": "npm run preview --workspace oms-exam-redesign",
     "deploy": "node scripts/deploy.js"
   },
   "devDependencies": {
